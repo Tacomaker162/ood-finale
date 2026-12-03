@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" role="img" aria-label="Sumatra Mandheling Reserve botanical coffee illustration">
+  <defs>
+    <linearGradient id="sumBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#22372c"/>
+      <stop offset="100%" stop-color="#13211a"/>
+    </linearGradient>
+    <linearGradient id="sumBag" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3c5e49"/>
+      <stop offset="100%" stop-color="#243c2e"/>
+    </linearGradient>
+    <filter id="sh4" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#08100c" flood-opacity="0.4"/>
+    </filter>
+  </defs>
+  <rect width="600" height="450" fill="url(#sumBg)"/>
+  <!-- Rainforest Canopy Leaves -->
+  <path d="M-20,190 C55,95 160,90 210,165 C140,200 75,215 -20,235 Z" fill="#3a6349" opacity="0.7"/>
+  <path d="M400,150 C465,65 570,70 620,145 C550,180 480,188 400,150 Z" fill="#4c7a5b" opacity="0.6"/>
+  <!-- Rich Walnut Wood -->
+  <rect x="0" y="340" width="600" height="110" fill="#4f3220"/>
+  <!-- Moss Coffee Bag -->
+  <g filter="url(#sh4)" transform="translate(205, 88)">
+    <path d="M22,26 L168,26 L184,264 Q184,276 170,276 L20,276 Q6,276 6,264 Z" fill="url(#sumBag)"/>
+    <path d="M22,26 L30,0 L160,0 L168,26 Z" fill="#1e3326"/>
+    <rect x="30" y="72" width="130" height="145" rx="14" fill="#efe6d6"/>
+    <circle cx="95" cy="118" r="28" fill="#2b1b12"/>
+    <path d="M95,98 C82,110 82,126 95,138 C108,126 108,110 95,98 Z" fill="#82a584"/>
+    <rect x="48" y="162" width="94" height="8" rx="4" fill="#2e2018"/>
+    <rect x="60" y="178" width="70" height="6" rx="3" fill="#706154"/>
+  </g>
+  <!-- Dark Clay Bowl with Dark Roast Beans & Cocoa -->
+  <g filter="url(#sh4)" transform="translate(88, 302)">
+    <path d="M12,26 Q62,80 112,26 Z" fill="#5e402f"/>
+    <ellipse cx="62" cy="26" rx="50" ry="11" fill="#2d1910"/>
+    <ellipse cx="44" cy="24" rx="10" ry="6.5" fill="#24130b"/>
+    <ellipse cx="64" cy="22" rx="10" ry="6.5" fill="#2e190f"/>
+    <ellipse cx="82" cy="25" rx="9.5" ry="6" fill="#201109"/>
+  </g>
+  <!-- Cedar Bark & Cocoa Nibs -->
+  <g transform="translate(430, 326)">
+    <rect x="0" y="20" width="78" height="24" rx="6" fill="#7a4c2d" transform="rotate(-8 39 32)"/>
+    <circle cx="28" cy="54" r="6" fill="#2d180f"/>
+    <circle cx="46" cy="58" r="5.5" fill="#3a2116"/>
+    <circle cx="62" cy="52" r="6" fill="#2d180f"/>
+  </g>
+</svg>

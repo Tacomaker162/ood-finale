@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Coffee Products')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="page-header">
+        <div>
+            <h1>Coffee Bean Products</h1>
+            <p class="page-subtitle">Master coffee bean catalog. Bag sizes, grind options, prices, and stock are managed as SKUs.</p>
+        </div>
+        <div class="actions-cell">
+            <a th:href="@{/admin/variants/new}" class="btn btn-outline">+ Add Bag &amp; Grind SKU</a>
+            <a th:href="@{/admin/products/new}" class="btn btn-primary">+ Add Coffee Product</a>
+        </div>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+            <tr>
+                <th>SKU</th>
+                <th>Coffee Name</th>
+                <th>Category</th>
+                <th>Origin</th>
+                <th>Roast</th>
+                <th>Variants / Stock</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(products)}">
+                <td colspan="8" style="text-align: center; color: var(--slate);">No coffee products created yet.</td>
+            </tr>
+            <tr th:each="p : ${products}">
+                <td class="mono" th:text="${p.sku}">SKU</td>
+                <td>
+                    <div class="item-with-thumb">
+                        <img class="thumb-img thumb-sm"
+                             th:src="@{${p.imageUrl}}"
+                             th:alt="${p.name}"
+                             onerror="this.onerror=null;this.src='/images/products/default-bean.svg';"/>
+                        <div>
+                            <strong th:text="${p.name}">Name</strong>
+                            <div style="font-size: 0.82rem; color: var(--slate);" th:text="${p.tastingNotes}">Notes</div>
+                        </div>
+                    </div>
+                </td>
+                <td><span class="badge badge-category" th:text="${p.category.name}">Category</span></td>
+                <td th:text="${p.originCountry}">Origin</td>
+                <td><span class="badge" th:classappend="' ' + ${p.roastLevel.badgeCss}" th:text="${p.roastLevel.displayName}">Roast</span></td>
+                <td>
+                    <span th:text="${#lists.size(p.variants)} + ' SKUs'">0 SKUs</span>
+                    · <strong th:text="${p.totalStock} + ' bags'">0 bags</strong>
+                </td>
+                <td>
+                    <span class="badge" th:classappend="${p.active} ? ' stock-ok' : ' stock-out'"
+                          th:text="${p.active} ? 'Active' : 'Inactive'">Active</span>
+                </td>
+                <td class="actions-cell">
+                    <a th:href="@{/admin/variants/new(productId=${p.id})}" class="btn btn-outline btn-sm">+ Variant</a>
+                    <a th:href="@{/admin/products/{id}/edit(id=${p.id})}" class="btn btn-outline btn-sm">Edit</a>
+                    <form th:action="@{/admin/products/{id}/delete(id=${p.id})}" method="post"
+                          th:attr="data-confirm='Delete product ' + ${p.name} + '?'">
+                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: confirmModal}"></div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

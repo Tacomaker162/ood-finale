@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Order ' + ${order.orderNumber})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="page-header">
+        <div>
+            <span class="badge" th:classappend="' ' + ${order.status.badgeCss}" th:text="${order.status.displayName}">PENDING</span>
+            <h1 style="margin-top: 6px;" th:text="'Manage Order ' + ${order.orderNumber}">ORD-2026-1001</h1>
+            <p class="page-subtitle">
+                Customer: <strong th:text="${order.customer.fullName}">Name</strong>
+                (<span th:text="${order.customer.loyaltyTier.displayName}">Tier</span>)
+                · Placed <span th:text="${#temporals.format(order.orderDate, 'dd MMM yyyy HH:mm')}">Date</span>
+            </p>
+        </div>
+        <div class="actions-cell">
+            <a th:href="@{/store/orders/{id}/receipt(id=${order.id})}" class="btn btn-outline">Customer Receipt</a>
+            <a th:href="@{/admin/orders}" class="btn btn-outline">Back to Orders</a>
+        </div>
+    </div>
+
+    <div class="grid-two" style="margin-bottom: 24px;">
+        <!-- Order Metadata & Status Workflow -->
+        <section class="card">
+            <h2 style="margin-bottom: 12px;">Order Status &amp; Shipping</h2>
+            <form th:action="@{/admin/orders/{id}/update(id=${order.id})}" method="post">
+                <div class="form-group">
+                    <label for="status">Workflow Status</label>
+                    <select id="status" name="status" class="form-control">
+                        <option th:each="s : ${allowedStatuses}" th:value="${s}"
+                                th:text="${s.displayName}" th:selected="${order.status == s}"></option>
+                    </select>
+                    <small style="color: var(--slate);">
+                        Valid transitions are enforced by the OrderStatus state machine. Cancelling restores stock automatically.
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label for="shippingAddress">Shipping Address</label>
+                    <textarea id="shippingAddress" name="shippingAddress" rows="2" class="form-control" required
+                              th:text="${order.shippingAddress}"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="notes">Order Notes</label>
+                    <input id="notes" type="text" name="notes" class="form-control" th:value="${order.notes}"/>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Save Order Update</button>
+            </form>
+        </section>
+
+        <!-- Add Order Item (when order is editable) -->
+        <section class="card">
+            <h2 style="margin-bottom: 12px;">Add Order Item</h2>
+            <div th:if="${!order.status.editable}" class="alert alert-error" style="margin-bottom: 14px;">
+                Line items are locked once an order enters Roasting, Shipped, Delivered, or Cancelled.
+            </div>
+            <form th:if="${order.status.editable}" th:action="@{/admin/orders/{id}/items/add(id=${order.id})}"
+                  th:object="${orderItemForm}" method="post">
+                <div class="form-group">
+                    <label for="addVariantId">Coffee Variant</label>
+                    <select id="addVariantId" th:field="*{variantId}" class="form-control"
+                            th:classappend="${#fields.hasErrors('variantId')} ? ' is-invalid'">
+                        <option value="">-- Select Variant --</option>
+                        <option th:each="v : ${variants}" th:value="${v.id}"
+                                th:text="${v.displayLabel + ' — RM ' + #numbers.formatDecimal(v.unitPrice, 1, 2) + ' (Stock: ' + v.stockQuantity + ')'}"></option>
+                    </select>
+                    <span class="field-error" th:if="${#fields.hasErrors('variantId')}" th:errors="*{variantId}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="addItemQty">Quantity</label>
+                    <input id="addItemQty" type="number" min="1" max="500" th:field="*{quantity}" class="form-control"
+                           th:classappend="${#fields.hasErrors('quantity')} ? ' is-invalid'"/>
+                    <span class="field-error" th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}"></span>
+                </div>
+
+                <button type="submit" class="btn btn-dark">+ Add Item to Order</button>
+            </form>
+
+            <div style="margin-top: 20px; background: var(--bg-subtle); padding: 14px 16px; border-radius: 10px;">
+                <div style="display: flex; justify-content: space-between;">
+                    <span>Subtotal:</span>
+                    <strong th:text="'RM ' + ${#numbers.formatDecimal(order.subtotal, 1, 2)}">RM 0.00</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span>Loyalty Discount:</span>
+                    <strong th:text="'- RM ' + ${#numbers.formatDecimal(order.discountAmount, 1, 2)}">RM 0.00</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 1.2rem; margin-top: 6px;">
+                    <span>Final Total:</span>
+                    <strong th:text="'RM ' + ${#numbers.formatDecimal(order.totalAmount, 1, 2)}">RM 0.00</strong>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <h2 style="margin-bottom: 12px;">Order Items</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+            <tr>
+                <th>SKU</th>
+                <th>Coffee Bean &amp; Variant</th>
+                <th>Unit Price</th>
+                <th>Quantity</th>
+                <th>Line Total</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="item : ${order.items}">
+                <td class="mono" th:text="${item.variant.variantSku}">SKU</td>
+                <td>
+                    <strong th:text="${item.variant.product.name}">Product</strong>
+                    <div style="font-size: 0.82rem; color: var(--slate);"
+                         th:text="${item.variant.bagSize.label + ' / ' + item.variant.grindOption.name}">Variant</div>
+                </td>
+                <td th:text="'RM ' + ${#numbers.formatDecimal(item.unitPrice, 1, 2)}">RM 48.00</td>
+                <td>
+                    <form th:if="${order.status.editable}"
+                          th:action="@{/admin/orders/{orderId}/items/{itemId}/update(orderId=${order.id}, itemId=${item.id})}"
+                          method="post" style="display: flex; gap: 6px; align-items: center;">
+                        <input type="number" name="quantity" min="1" max="500" th:value="${item.quantity}"
+                               class="form-control" style="width: 75px; padding: 5px 8px;"/>
+                        <button type="submit" class="btn btn-outline btn-sm">Update</button>
+                    </form>
+                    <span th:if="${!order.status.editable}" th:text="${item.quantity}">1</span>
+                </td>
+                <td style="font-weight: 700;" th:text="'RM ' + ${#numbers.formatDecimal(item.lineTotal, 1, 2)}">RM 48.00</td>
+                <td>
+                    <form th:if="${order.status.editable}"
+                          th:action="@{/admin/orders/{orderId}/items/{itemId}/delete(orderId=${order.id}, itemId=${item.id})}"
+                          method="post"
+                          data-confirm="Remove this item from the order and restore its stock?">
+                        <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                    </form>
+                    <span th:if="${!order.status.editable}" style="color: var(--slate); font-size: 0.84rem;">Locked</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: confirmModal}"></div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

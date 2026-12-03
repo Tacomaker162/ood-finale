@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="page-header">
+        <h1 th:text="${pageTitle}">Variant Form</h1>
+        <a th:href="@{/admin/variants}" class="btn btn-outline">Back to Variants</a>
+    </div>
+
+    <div class="card form-card">
+        <form th:action="@{/admin/variants/save}" th:object="${variantForm}" method="post">
+            <input type="hidden" th:field="*{id}"/>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="variantSku">Variant SKU</label>
+                    <input id="variantSku" type="text" th:field="*{variantSku}" class="form-control"
+                           th:classappend="${#fields.hasErrors('variantSku')} ? ' is-invalid'"
+                           placeholder="e.g. ETH001-250-ES"/>
+                    <span class="field-error" th:if="${#fields.hasErrors('variantSku')}" th:errors="*{variantSku}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="productId">Coffee Product</label>
+                    <select id="productId" th:field="*{productId}" class="form-control"
+                            th:classappend="${#fields.hasErrors('productId')} ? ' is-invalid'">
+                        <option value="">-- Select Coffee Product --</option>
+                        <option th:each="p : ${products}" th:value="${p.id}"
+                                th:text="${p.name + ' (' + p.sku + ')'}"></option>
+                    </select>
+                    <span class="field-error" th:if="${#fields.hasErrors('productId')}" th:errors="*{productId}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="bagSizeId">Bag Size</label>
+                    <select id="bagSizeId" th:field="*{bagSizeId}" class="form-control"
+                            th:classappend="${#fields.hasErrors('bagSizeId')} ? ' is-invalid'">
+                        <option value="">-- Select Bag Size --</option>
+                        <option th:each="s : ${bagSizes}" th:value="${s.id}" th:text="${s.displayLabel}"></option>
+                    </select>
+                    <span class="field-error" th:if="${#fields.hasErrors('bagSizeId')}" th:errors="*{bagSizeId}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="grindOptionId">Grind Option</label>
+                    <select id="grindOptionId" th:field="*{grindOptionId}" class="form-control"
+                            th:classappend="${#fields.hasErrors('grindOptionId')} ? ' is-invalid'">
+                        <option value="">-- Select Grind Option --</option>
+                        <option th:each="g : ${grindOptions}" th:value="${g.id}"
+                                th:text="${g.name + ' (' + g.recommendedBrewer + ')'}"></option>
+                    </select>
+                    <span class="field-error" th:if="${#fields.hasErrors('grindOptionId')}" th:errors="*{grindOptionId}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="unitPrice">Unit Price (RM)</label>
+                    <input id="unitPrice" type="number" step="0.01" min="0.01" th:field="*{unitPrice}" class="form-control"
+                           th:classappend="${#fields.hasErrors('unitPrice')} ? ' is-invalid'"
+                           placeholder="48.00"/>
+                    <span class="field-error" th:if="${#fields.hasErrors('unitPrice')}" th:errors="*{unitPrice}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="stockQuantity">Stock Quantity (Bags)</label>
+                    <input id="stockQuantity" type="number" min="0" max="100000" th:field="*{stockQuantity}" class="form-control"
+                           th:classappend="${#fields.hasErrors('stockQuantity')} ? ' is-invalid'"/>
+                    <span class="field-error" th:if="${#fields.hasErrors('stockQuantity')}" th:errors="*{stockQuantity}"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="checkbox-row">
+                    <input type="checkbox" th:field="*{available}"/>
+                    <span>Available for Purchase</span>
+                </label>
+            </div>
+
+            <div class="actions-cell">
+                <button type="submit" class="btn btn-primary">Save Variant SKU</button>
+                <a th:href="@{/admin/variants}" class="btn btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

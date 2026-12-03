@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" role="img" aria-label="Panama Boquete Geisha Lot 14 botanical coffee illustration">
+  <defs>
+    <linearGradient id="panBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e3ece8"/>
+      <stop offset="55%" stop-color="#d2e0d9"/>
+      <stop offset="100%" stop-color="#bccfc5"/>
+    </linearGradient>
+    <linearGradient id="panCan" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4e745e"/>
+      <stop offset="100%" stop-color="#2e4d3b"/>
+    </linearGradient>
+    <filter id="sh6" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#1c3025" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <rect width="600" height="450" fill="url(#panBg)"/>
+  <!-- Volcan Baru Cloud Forest -->
+  <path d="M0,285 Q160,180 310,255 T600,220 L600,450 L0,450 Z" fill="#698b78" opacity="0.25"/>
+  <!-- Travertine Stone Counter -->
+  <rect x="0" y="340" width="600" height="110" fill="#e2dcd0"/>
+  <!-- Reserve Matte Sage Canister -->
+  <g filter="url(#sh6)" transform="translate(178, 95)">
+    <rect x="16" y="28" width="152" height="240" rx="18" fill="url(#panCan)"/>
+    <rect x="12" y="14" width="160" height="24" rx="10" fill="#c99c5a"/>
+    <rect x="34" y="76" width="116" height="140" rx="12" fill="#f7f4ec"/>
+    <circle cx="92" cy="118" r="26" fill="#f8eed7" stroke="#c99c5a" stroke-width="2"/>
+    <!-- Orange Blossom & Gold Star -->
+    <circle cx="92" cy="118" r="10" fill="#e39d42"/>
+    <rect x="52" y="160" width="80" height="8" rx="4" fill="#2e4d3b"/>
+    <rect x="64" y="176" width="56" height="6" rx="3" fill="#b48a4f"/>
+  </g>
+  <!-- Glass Pour-Over Carafe with Amber Tea-like Coffee -->
+  <g filter="url(#sh6)" transform="translate(382, 200)">
+    <path d="M32,48 L96,48 L114,132 Q116,152 94,154 L34,154 Q12,152 14,132 Z" fill="#ffffff" fill-opacity="0.45" stroke="#ffffff" stroke-width="2"/>
+    <path d="M22,98 L106,98 L112,130 Q114,148 94,150 L34,150 Q14,148 16,130 Z" fill="#c27435" opacity="0.88"/>
+    <polygon points="18,0 110,0 82,46 46,46" fill="#f7f2e8"/>
+  </g>
+  <!-- Mandarin & Orange Blossoms -->
+  <g filter="url(#sh6)" transform="translate(88, 305)">
+    <circle cx="38" cy="40" r="30" fill="#e6842c"/>
+    <circle cx="38" cy="40" r="24" fill="#fcd18c"/>
+    <circle cx="38" cy="40" r="19" fill="#ef9635"/>
+  </g>
+</svg>
