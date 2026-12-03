@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Orders')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="page-header">
+        <div>
+            <h1>Orders &amp; Fulfillment</h1>
+            <p class="page-subtitle">Track order lifecycle states, modify order line items, and reconcile stock.</p>
+        </div>
+        <a th:href="@{/admin/orders/new}" class="btn btn-primary">+ Create Manual Order</a>
+    </div>
+
+    <form th:action="@{/admin/orders}" method="get" class="filter-bar">
+        <div class="filter-group" style="max-width: 280px;">
+            <label for="status">Filter by Order Status</label>
+            <select id="status" name="status" class="form-control">
+                <option value="">All Statuses</option>
+                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.displayName}"
+                        th:selected="${selectedStatus == s}"></option>
+            </select>
+        </div>
+        <div class="actions-cell">
+            <button type="submit" class="btn btn-dark">Filter</button>
+            <a th:href="@{/admin/orders}" class="btn btn-outline">Reset</a>
+        </div>
+    </form>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+            <tr>
+                <th>Order #</th>
+                <th>Customer</th>
+                <th>Order Date</th>
+                <th>Items</th>
+                <th>Discount</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(orders)}">
+                <td colspan="8" style="text-align: center; color: var(--slate);">No orders match the current filter.</td>
+            </tr>
+            <tr th:each="o : ${orders}">
+                <td><a th:href="@{/admin/orders/{id}(id=${o.id})}" class="mono" th:text="${o.orderNumber}">ORD</a></td>
+                <td>
+                    <strong th:text="${o.customer.fullName}">Name</strong>
+                    <div style="font-size: 0.82rem; color: var(--slate);" th:text="${o.customer.loyaltyTier.displayName}">Tier</div>
+                </td>
+                <td th:text="${#temporals.format(o.orderDate, 'dd MMM yyyy HH:mm')}">Date</td>
+                <td th:text="${#lists.size(o.items)} + ' line(s)'">1 line</td>
+                <td th:text="'RM ' + ${#numbers.formatDecimal(o.discountAmount, 1, 2)}">RM 0.00</td>
+                <td style="font-weight: 700;" th:text="'RM ' + ${#numbers.formatDecimal(o.totalAmount, 1, 2)}">RM 0.00</td>
+                <td><span class="badge" th:classappend="' ' + ${o.status.badgeCss}" th:text="${o.status.displayName}">PENDING</span></td>
+                <td class="actions-cell">
+                    <a th:href="@{/admin/orders/{id}(id=${o.id})}" class="btn btn-outline btn-sm">Manage / Items</a>
+                    <form th:action="@{/admin/orders/{id}/delete(id=${o.id})}" method="post"
+                          th:attr="data-confirm='Delete order ' + ${o.orderNumber} + '? Stock for active orders will be restored.'">
+                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: confirmModal}"></div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

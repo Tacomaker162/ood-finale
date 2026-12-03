@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Management Dashboard')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="page-header">
+        <div>
+            <h1>Roastery Management Console</h1>
+            <p class="page-subtitle">Real-time overview of coffee bean inventory, customers, and fulfillment pipeline.</p>
+        </div>
+        <div class="actions-cell">
+            <a th:href="@{/admin/products/new}" class="btn btn-primary">+ New Coffee Product</a>
+            <a th:href="@{/admin/orders/new}" class="btn btn-dark">+ New Order</a>
+        </div>
+    </div>
+
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-label">Active Revenue</div>
+            <div class="kpi-value" th:text="'RM ' + ${#numbers.formatDecimal(activeRevenue, 1, 2)}">RM 0.00</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Total Orders</div>
+            <div class="kpi-value" th:text="${totalOrders}">0</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Pending / Roasting</div>
+            <div class="kpi-value" th:text="${pendingOrders}">0</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Coffee Products</div>
+            <div class="kpi-value" th:text="${totalProducts}">0</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Bag &amp; Grind SKUs</div>
+            <div class="kpi-value" th:text="${totalVariants}">0</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Customers</div>
+            <div class="kpi-value" th:text="${totalCustomers}">0</div>
+        </div>
+    </div>
+
+    <div class="grid-two">
+        <section>
+            <div class="page-header" style="margin-bottom: 12px;">
+                <h2>Recent Orders</h2>
+                <a th:href="@{/admin/orders}" class="btn btn-outline btn-sm">View All Orders</a>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Order #</th>
+                        <th>Customer</th>
+                        <th>Status</th>
+                        <th>Total</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(recentOrders)}">
+                        <td colspan="4" style="text-align: center; color: var(--slate);">No orders recorded yet.</td>
+                    </tr>
+                    <tr th:each="o : ${recentOrders}">
+                        <td><a th:href="@{/admin/orders/{id}(id=${o.id})}" class="mono" th:text="${o.orderNumber}">ORD</a></td>
+                        <td th:text="${o.customer.fullName}">Customer</td>
+                        <td><span class="badge" th:classappend="' ' + ${o.status.badgeCss}" th:text="${o.status.displayName}">Status</span></td>
+                        <td style="font-weight: 700;" th:text="'RM ' + ${#numbers.formatDecimal(o.totalAmount, 1, 2)}">RM 0.00</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section>
+            <div class="page-header" style="margin-bottom: 12px;">
+                <h2>Low Stock Alerts (&le; 8 bags)</h2>
+                <a th:href="@{/admin/variants}" class="btn btn-outline btn-sm">Manage SKUs</a>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>SKU</th>
+                        <th>Bean / Variant</th>
+                        <th>Stock</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(lowStockVariants)}">
+                        <td colspan="4" style="text-align: center; color: var(--slate);">All coffee variants are well-stocked.</td>
+                    </tr>
+                    <tr th:each="v : ${lowStockVariants}">
+                        <td class="mono" th:text="${v.variantSku}">SKU</td>
+                        <td>
+                            <strong th:text="${v.product.name}">Bean</strong>
+                            <div style="font-size: 0.82rem; color: var(--slate);"
+                                 th:text="${v.bagSize.label + ' / ' + v.grindOption.name}">Variant</div>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${v.stockQuantity == 0} ? ' stock-out' : ' stock-low'"
+                                  th:text="${v.stockQuantity}">0</span>
+                        </td>
+                        <td>
+                            <a th:href="@{/admin/variants/{id}/edit(id=${v.id})}" class="btn btn-outline btn-sm">Restock</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

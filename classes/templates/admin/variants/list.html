@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Bag & Grind Variants')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="page-header">
+        <div>
+            <h1>Coffee Bag &amp; Grind Variants (SKUs)</h1>
+            <p class="page-subtitle">Manage individual bag sizes, grind profiles, pricing, and warehouse stock.</p>
+        </div>
+        <a th:href="@{/admin/variants/new}" class="btn btn-primary">+ Add Variant SKU</a>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+            <tr>
+                <th>Variant SKU</th>
+                <th>Coffee Product</th>
+                <th>Bag Size</th>
+                <th>Grind Option</th>
+                <th>Unit Price</th>
+                <th>Stock</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(variants)}">
+                <td colspan="8" style="text-align: center; color: var(--slate);">No variants configured yet.</td>
+            </tr>
+            <tr th:each="v : ${variants}">
+                <td class="mono" th:text="${v.variantSku}">SKU</td>
+                <td><strong th:text="${v.product.name}">Product</strong></td>
+                <td th:text="${v.bagSize.label}">250g</td>
+                <td th:text="${v.grindOption.name}">Whole Bean</td>
+                <td style="font-weight: 700;" th:text="'RM ' + ${#numbers.formatDecimal(v.unitPrice, 1, 2)}">RM 48.00</td>
+                <td>
+                    <span class="badge"
+                          th:classappend="${v.stockQuantity == 0} ? ' stock-out' : (${v.stockQuantity <= 8} ? ' stock-low' : ' stock-ok')"
+                          th:text="${v.stockQuantity}">10</span>
+                </td>
+                <td>
+                    <span class="badge" th:classappend="${v.available} ? ' stock-ok' : ' stock-out'"
+                          th:text="${v.available} ? 'Available' : 'Disabled'">Available</span>
+                </td>
+                <td class="actions-cell">
+                    <a th:href="@{/admin/variants/{id}/edit(id=${v.id})}" class="btn btn-outline btn-sm">Edit</a>
+                    <form th:action="@{/admin/variants/{id}/delete(id=${v.id})}" method="post"
+                          th:attr="data-confirm='Delete variant ' + ${v.variantSku} + '?'">
+                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: confirmModal}"></div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

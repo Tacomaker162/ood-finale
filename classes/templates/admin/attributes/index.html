@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Bag Sizes & Grind Options')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="page-header">
+        <div>
+            <h1>Bag Sizes &amp; Grind Options</h1>
+            <p class="page-subtitle">Normalised 3NF reference tables powering coffee bean product variants.</p>
+        </div>
+    </div>
+
+    <div class="grid-two">
+        <!-- Bag Sizes Panel -->
+        <section class="card">
+            <h2 style="margin-bottom: 12px;">Bag Sizes</h2>
+            <form th:action="@{/admin/attributes/bag-sizes/save}" th:object="${bagSize}" method="post" style="margin-bottom: 18px;">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="bagLabel">Label</label>
+                        <input id="bagLabel" type="text" th:field="*{label}" class="form-control"
+                               th:classappend="${#fields.hasErrors('label')} ? ' is-invalid'" placeholder="e.g. 2kg"/>
+                        <span class="field-error" th:if="${#fields.hasErrors('label')}" th:errors="*{label}"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="weightGrams">Weight (Grams)</label>
+                        <input id="weightGrams" type="number" th:field="*{weightGrams}" class="form-control"
+                               th:classappend="${#fields.hasErrors('weightGrams')} ? ' is-invalid'" placeholder="2000"/>
+                        <span class="field-error" th:if="${#fields.hasErrors('weightGrams')}" th:errors="*{weightGrams}"></span>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">+ Add Bag Size</button>
+            </form>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Label</th>
+                        <th>Weight (g)</th>
+                        <th>Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="s : ${bagSizes}">
+                        <td><strong th:text="${s.label}">250g</strong></td>
+                        <td th:text="${s.weightGrams} + 'g'">250g</td>
+                        <td>
+                            <form th:action="@{/admin/attributes/bag-sizes/{id}/delete(id=${s.id})}" method="post"
+                                  th:attr="data-confirm='Delete bag size ' + ${s.label} + '?'">
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Grind Options Panel -->
+        <section class="card">
+            <h2 style="margin-bottom: 12px;">Grind Options</h2>
+            <form th:action="@{/admin/attributes/grind-options/save}" th:object="${grindOption}" method="post" style="margin-bottom: 18px;">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="grindName">Grind Profile</label>
+                        <input id="grindName" type="text" th:field="*{name}" class="form-control"
+                               th:classappend="${#fields.hasErrors('name')} ? ' is-invalid'" placeholder="e.g. AeroPress"/>
+                        <span class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="recommendedBrewer">Recommended Brewer</label>
+                        <input id="recommendedBrewer" type="text" th:field="*{recommendedBrewer}" class="form-control"
+                               th:classappend="${#fields.hasErrors('recommendedBrewer')} ? ' is-invalid'" placeholder="e.g. AeroPress Standard & Inverted"/>
+                        <span class="field-error" th:if="${#fields.hasErrors('recommendedBrewer')}" th:errors="*{recommendedBrewer}"></span>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">+ Add Grind Option</button>
+            </form>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Grind Name</th>
+                        <th>Recommended Brewer</th>
+                        <th>Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="g : ${grindOptions}">
+                        <td><strong th:text="${g.name}">Whole Bean</strong></td>
+                        <td th:text="${g.recommendedBrewer}">Grinders</td>
+                        <td>
+                            <form th:action="@{/admin/attributes/grind-options/{id}/delete(id=${g.id})}" method="post"
+                                  th:attr="data-confirm='Delete grind option ' + ${g.name} + '?'">
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: confirmModal}"></div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" role="img" aria-label="RoastCraft specialty coffee beans botanical bag">
+  <defs>
+    <linearGradient id="defBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ebe7dc"/>
+      <stop offset="100%" stop-color="#d5dfd1"/>
+    </linearGradient>
+    <linearGradient id="defBag" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#dfd0b6"/>
+      <stop offset="100%" stop-color="#bfa782"/>
+    </linearGradient>
+    <filter id="shDef" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#22362a" flood-opacity="0.2"/>
+    </filter>
+  </defs>
+  <rect width="600" height="450" fill="url(#defBg)"/>
+  <path d="M70,220 C95,135 180,125 205,195 C155,220 110,232 70,220 Z" fill="#4f785a" opacity="0.82"/>
+  <path d="M410,175 C445,105 535,105 555,175 C505,195 450,195 410,175 Z" fill="#6d9674" opacity="0.78"/>
+  <rect x="0" y="340" width="600" height="110" fill="#a8815c"/>
+  <g filter="url(#shDef)" transform="translate(205, 88)">
+    <path d="M22,26 L168,26 L184,264 Q184,276 170,276 L20,276 Q6,276 6,264 Z" fill="url(#defBag)"/>
+    <path d="M22,26 L30,0 L160,0 L168,26 Z" fill="#ccb896"/>
+    <rect x="30" y="72" width="130" height="145" rx="14" fill="#faf6ed"/>
+    <circle cx="95" cy="118" r="28" fill="#2c4e3c"/>
+    <path d="M95,100 C84,110 84,126 95,136 C106,126 106,110 95,100 Z" fill="#92b991"/>
+    <rect x="48" y="162" width="94" height="8" rx="4" fill="#3a281e"/>
+    <rect x="60" y="178" width="70" height="6" rx="3" fill="#7c6b5d"/>
+  </g>
+  <g fill="#5b341e">
+    <ellipse cx="145" cy="364" rx="12" ry="8" transform="rotate(-18 145 364)"/>
+    <ellipse cx="174" cy="376" rx="12" ry="8" transform="rotate(20 174 376)"/>
+    <ellipse cx="445" cy="368" rx="12" ry="8" transform="rotate(14 445 368)"/>
+  </g>
+</svg>

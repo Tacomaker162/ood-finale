@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Order Receipt')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="card form-card" style="margin: 0 auto;">
+        <div class="page-header" style="margin-bottom: 14px;">
+            <div>
+                <span class="badge" th:classappend="' ' + ${order.status.badgeCss}"
+                      th:text="${order.status.displayName}">PENDING</span>
+                <h1 style="margin-top: 6px;" th:text="'Order ' + ${order.orderNumber}">ORD-2026-1001</h1>
+                <p class="page-subtitle" th:text="'Placed on ' + ${#temporals.format(order.orderDate, 'dd MMM yyyy, HH:mm')}">Date</p>
+            </div>
+            <div class="actions-cell">
+                <a th:href="@{/store}" class="btn btn-primary">Shop More Beans</a>
+                <a th:href="@{/admin/orders/{id}(id=${order.id})}" class="btn btn-outline">Manage in Admin</a>
+            </div>
+        </div>
+
+        <div style="background: var(--bg-subtle); padding: 14px 16px; border-radius: 10px; margin-bottom: 18px;">
+            <div><strong>Customer:</strong> <span th:text="${order.customer.fullName}">Name</span>
+                (<span th:text="${order.customer.loyaltyTier.displayName}">Tier</span>)</div>
+            <div><strong>Ship To:</strong> <span th:text="${order.shippingAddress}">Address</span></div>
+            <div th:if="${order.notes != null and !#strings.isEmpty(order.notes)}">
+                <strong>Notes:</strong> <span th:text="${order.notes}">Notes</span>
+            </div>
+        </div>
+
+        <div class="table-wrap" style="margin-bottom: 18px;">
+            <table>
+                <thead>
+                <tr>
+                    <th>Coffee Bean</th>
+                    <th>Variant</th>
+                    <th>Unit Price</th>
+                    <th>Qty</th>
+                    <th>Total</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="item : ${order.items}">
+                    <td>
+                        <div class="item-with-thumb">
+                            <img class="thumb-img thumb-sm"
+                                 th:src="@{${item.variant.product.imageUrl}}"
+                                 th:alt="${item.variant.product.name}"
+                                 onerror="this.onerror=null;this.src='/images/products/default-bean.svg';"/>
+                            <span th:text="${item.variant.product.name}">Product</span>
+                        </div>
+                    </td>
+                    <td th:text="${item.variant.bagSize.label + ' / ' + item.variant.grindOption.name}">Variant</td>
+                    <td th:text="'RM ' + ${#numbers.formatDecimal(item.unitPrice, 1, 2)}">RM 48.00</td>
+                    <td th:text="${item.quantity}">1</td>
+                    <td style="font-weight: 700;" th:text="'RM ' + ${#numbers.formatDecimal(item.lineTotal, 1, 2)}">RM 48.00</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div style="text-align: right; display: grid; gap: 6px;">
+            <div>Subtotal: <strong th:text="'RM ' + ${#numbers.formatDecimal(order.subtotal, 1, 2)}">RM 0.00</strong></div>
+            <div>Loyalty Discount: <strong th:text="'- RM ' + ${#numbers.formatDecimal(order.discountAmount, 1, 2)}">RM 0.00</strong></div>
+            <div style="font-size: 1.3rem;">Total Paid: <strong th:text="'RM ' + ${#numbers.formatDecimal(order.totalAmount, 1, 2)}">RM 0.00</strong></div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
