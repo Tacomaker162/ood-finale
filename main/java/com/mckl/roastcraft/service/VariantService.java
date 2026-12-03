@@ -14,6 +14,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
+/**
+ * Service managing purchasable {@link ProductVariant} SKUs, joining parent products
+ * with bag sizes and grind options while enforcing unique SKUs, unique attribute
+ * combinations, and order-history delete protection.
+ */
 @Service
 public class VariantService extends AbstractCrudService<ProductVariant, Long, ProductVariantRepository> {
 
@@ -22,6 +27,7 @@ public class VariantService extends AbstractCrudService<ProductVariant, Long, Pr
     private final GrindOptionService grindOptionService;
     private final OrderItemRepository orderItemRepository;
 
+    /** Injects related entity services and OrderItemRepository for integrity checks. */
     public VariantService(ProductVariantRepository repository,
                           ProductService productService,
                           BagSizeService bagSizeService,
@@ -34,33 +40,42 @@ public class VariantService extends AbstractCrudService<ProductVariant, Long, Pr
         this.orderItemRepository = orderItemRepository;
     }
 
+    /** Returns entity label for consistent 404 messages. */
     @Override
     protected String getEntityName() {
         return "Product Variant";
     }
 
+    /** Eagerly loads all variants with product, category, bag size, and grind details. */
     @Override
     @Transactional(readOnly = true)
     public List<ProductVariant> findAll() {
         return repository.findAllWithDetails();
     }
 
+    /** Fetches a single variant with all related associations eagerly initialized. */
     @Transactional(readOnly = true)
     public ProductVariant findByIdWithDetails(Long id) {
         return repository.findByIdWithDetails(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Product Variant with ID " + id + " was not found."));
     }
 
+    /** Lists only available, in-stock variants belonging to active products for order selectors. */
     @Transactional(readOnly = true)
     public List<ProductVariant> findAllPurchasable() {
         return repository.findAllPurchasable();
     }
 
+    /** Finds variants whose stock quantity is at or below {@code threshold} for restock alerts. */
     @Transactional(readOnly = true)
     public List<ProductVariant> findLowStock(int threshold) {
         return repository.findLowStockVariants(threshold);
     }
 
+    /**
+     * Resolves parent product, bag size, and grind option entities from {@link VariantForm}
+     * IDs and persists the created or updated variant after validation.
+     */
     @Transactional
     public ProductVariant saveFromForm(VariantForm form) {
         ProductVariant variant = (form.getId() != null) ? findById(form.getId()) : new ProductVariant();
@@ -79,6 +94,10 @@ public class VariantService extends AbstractCrudService<ProductVariant, Long, Pr
         return save(variant);
     }
 
+    /**
+     * Validates both unique {@code variantSku} and unique composite key
+     * {@code (product, bagSize, grindOption)} prior to saving.
+     */
     @Override
     protected void validateBeforeSave(ProductVariant variant) {
         boolean dupSku = (variant.getId() == null)
@@ -89,6 +108,7 @@ public class VariantService extends AbstractCrudService<ProductVariant, Long, Pr
                     "Variant SKU '" + variant.getVariantSku() + "' already exists.");
         }
 
+        // Guard against duplicate configurations for the same product + size + grind
         Long prodId = variant.getProduct().getId();
         Long sizeId = variant.getBagSize().getId();
         Long grindId = variant.getGrindOption().getId();
@@ -101,6 +121,7 @@ public class VariantService extends AbstractCrudService<ProductVariant, Long, Pr
         }
     }
 
+    /** Prevents deleting variants that appear on historical order lines. */
     @Override
     protected void validateBeforeDelete(Long id) {
         if (orderItemRepository.existsByVariantId(id)) {

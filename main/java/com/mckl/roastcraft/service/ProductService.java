@@ -13,12 +13,17 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
+/**
+ * Service managing coffee {@link Product} master records, storefront search/filtering,
+ * form-to-entity mapping, SKU uniqueness checks, and safe deletion rules.
+ */
 @Service
 public class ProductService extends AbstractCrudService<Product, Long, ProductRepository> {
 
     private final CategoryService categoryService;
     private final ProductVariantRepository variantRepository;
 
+    /** Injects dependencies needed for category lookup and variant reference checks. */
     public ProductService(ProductRepository repository,
                           CategoryService categoryService,
                           ProductVariantRepository variantRepository) {
@@ -27,29 +32,40 @@ public class ProductService extends AbstractCrudService<Product, Long, ProductRe
         this.variantRepository = variantRepository;
     }
 
+    /** Returns entity label for consistent 404 messages. */
     @Override
     protected String getEntityName() {
         return "Coffee Product";
     }
 
+    /** Loads all products eagerly with categories and variants for the admin table. */
     @Override
     @Transactional(readOnly = true)
     public List<Product> findAll() {
         return repository.findAllWithDetails();
     }
 
+    /**
+     * Searches active storefront coffees by optional category, roast level, and keyword.
+     * Blank keywords are normalized to null so the repository query skips text matching.
+     */
     @Transactional(readOnly = true)
     public List<Product> searchStorefront(Long categoryId, RoastLevel roastLevel, String keyword) {
         String cleanKeyword = (keyword != null && !keyword.trim().isEmpty()) ? keyword.trim() : null;
         return repository.searchStorefront(categoryId, roastLevel, cleanKeyword);
     }
 
+    /** Loads a product with its category and variant graph for storefront/admin detail pages. */
     @Transactional(readOnly = true)
     public Product findByIdWithDetails(Long id) {
         return repository.findByIdWithDetails(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Coffee Product with ID " + id + " was not found."));
     }
 
+    /**
+     * Creates or updates a {@link Product} from a validated {@link ProductForm} DTO,
+     * resolving the referenced {@link Category} and delegating uniqueness checks to {@link #save}.
+     */
     @Transactional
     public Product saveFromForm(ProductForm form) {
         Product product = (form.getId() != null) ? findById(form.getId()) : new Product();
@@ -67,6 +83,7 @@ public class ProductService extends AbstractCrudService<Product, Long, ProductRe
         return save(product);
     }
 
+    /** Enforces case-insensitive SKU uniqueness before saving a product. */
     @Override
     protected void validateBeforeSave(Product product) {
         boolean duplicateSku = (product.getId() == null)
@@ -78,6 +95,7 @@ public class ProductService extends AbstractCrudService<Product, Long, ProductRe
         }
     }
 
+    /** Blocks deletion when child bag/grind variants exist to preserve catalog integrity. */
     @Override
     protected void validateBeforeDelete(Long id) {
         if (variantRepository.existsByProductId(id)) {

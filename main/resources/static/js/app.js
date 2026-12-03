@@ -1,10 +1,14 @@
-/* RoastCraft UI interaction helpers */
+/* RoastCraft UI interaction helpers — initializes confirmation dialogs, variant pickers, and address sync */
 document.addEventListener("DOMContentLoaded", () => {
     initConfirmModal();
     initVariantSelector();
     initCheckoutAddressSync();
 });
 
+/**
+ * Intercepts submission on forms annotated with `data-confirm` to display the styled
+ * modal dialog instead of native browser `confirm()` popups.
+ */
 function initConfirmModal() {
     const backdrop = document.getElementById("confirmModal");
     const messageEl = document.getElementById("confirmMessage");
@@ -16,6 +20,7 @@ function initConfirmModal() {
 
     document.querySelectorAll("form[data-confirm]").forEach((form) => {
         form.addEventListener("submit", (e) => {
+            // Allow native submission once the user has explicitly clicked Confirm
             if (form.dataset.confirmed === "true") {
                 return;
             }
@@ -39,6 +44,7 @@ function initConfirmModal() {
         backdrop.classList.remove("open");
     });
 
+    // Clicking the dimmed backdrop outside the dialog cancels the action
     backdrop.addEventListener("click", (e) => {
         if (e.target === backdrop) {
             pendingForm = null;
@@ -47,6 +53,10 @@ function initConfirmModal() {
     });
 }
 
+/**
+ * Powers the interactive bag-size & grind variant chips on the product detail page,
+ * syncing selected SKU, live price, stock cap, and hidden `variantId` form input.
+ */
 function initVariantSelector() {
     const options = document.querySelectorAll(".variant-option[data-variant-id]");
     const hiddenInput = document.getElementById("selectedVariantId");
@@ -64,6 +74,7 @@ function initVariantSelector() {
         hiddenInput.value = el.dataset.variantId;
         if (priceLabel) priceLabel.textContent = "RM " + el.dataset.price;
         if (skuLabel) skuLabel.textContent = el.dataset.sku;
+        // Clamp quantity input to the selected variant's live stock limit
         if (qtyInput) {
             qtyInput.max = el.dataset.stock;
             if (parseInt(qtyInput.value || "1", 10) > parseInt(el.dataset.stock, 10)) {
@@ -77,12 +88,17 @@ function initVariantSelector() {
         opt.addEventListener("click", () => selectOption(opt));
     });
 
+    // Auto-select the first in-stock variant so visitors can add to bag immediately
     const firstAvailable = Array.from(options).find((o) => !o.classList.contains("disabled"));
     if (firstAvailable) {
         selectOption(firstAvailable);
     }
 }
 
+/**
+ * Automatically updates the checkout shipping address field whenever a different
+ * customer account is chosen from the dropdown, reading its `data-address` attribute.
+ */
 function initCheckoutAddressSync() {
     const customerSelect = document.getElementById("checkoutCustomerId");
     const addressInput = document.getElementById("checkoutShippingAddress");

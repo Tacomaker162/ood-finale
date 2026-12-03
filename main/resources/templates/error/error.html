@@ -1,0 +1,22 @@
+<!-- Styled Error Page rendered by GlobalExceptionHandler for 400, 404, 409, and 500 responses -->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Error')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container">
+    <div class="card form-card" style="margin: 30px auto;">
+        <span class="badge stock-out" style="margin-bottom: 10px;" th:text="'HTTP ' + ${statusCode}">HTTP 400</span>
+        <h1 th:text="${errorTitle}" style="margin-bottom: 8px;">Action Could Not Be Completed</h1>
+        <p th:text="${errorMessage}" style="color: var(--slate); margin-bottom: 18px;">Error message</p>
+        <p class="mono" style="color: var(--slate); margin-bottom: 20px;" th:if="${requestPath}"
+           th:text="'Path: ' + ${requestPath}"></p>
+        <div class="actions-cell">
+            <a th:href="@{/store}" class="btn btn-primary">Back to Storefront</a>
+            <a th:href="@{/admin}" class="btn btn-outline">Go to Management Console</a>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

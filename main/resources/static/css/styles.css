@@ -1,6 +1,7 @@
 /* ==========================================================================
    RoastCraft — Cafe Nature Botanical Roastery & Management Stylesheet
    ========================================================================== */
+/* Theme palette, typography tokens, borders, and elevation shadows */
 :root {
     --bg-cream: #f4f1ea;
     --bg-card: #fcfaf5;

@@ -1,0 +1,179 @@
+<!-- Public Storefront Catalog: hero banner, filter bar (keyword/category/roast), and responsive product grid -->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Botanical Specialty Coffee Store')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <section class="hero">
+        <div class="hero-copy">
+            <span class="hero-eyebrow">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                </svg>
+                Shade-Grown · Botanical Micro-Roastery
+            </span>
+            <h1>Roasted Beneath the Canopy, Brewed for Calm Mornings</h1>
+            <p>Explore traceable highland single origins, rainforest blends, and sugarcane decaf—packed in compostable kraft and ground to order for your brewer.</p>
+            <div class="actions-cell">
+                <a th:href="@{/store/cart}" class="btn btn-terracotta">View Shopping Bag (<span th:text="${cartCount}">0</span>)</a>
+                <a th:href="@{/admin}" class="btn btn-outline" style="background: rgba(255,255,255,0.12); color: #fcfaf5; border-color: rgba(255,255,255,0.28);">
+                    Management Console
+                </a>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <img th:src="@{/images/hero-cafe-nature.svg}" alt="Sunlit botanical coffee bar with pour-over carafe and roasted beans"/>
+            <div class="hero-caption">
+                <span>Fresh Harvest · Small-Batch Roasts</span>
+                <strong>Kuala Lumpur Roastery</strong>
+            </div>
+        </div>
+    </section>
+
+    <section class="nature-pillars" aria-label="Roastery values">
+        <div class="pillar-card">
+            <div class="pillar-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+            </div>
+            <div>
+                <div class="pillar-title">Traceable Forest Farms</div>
+                <div class="pillar-desc">Single-estate lots from Ethiopia, Colombia, Sumatra &amp; Panama.</div>
+            </div>
+        </div>
+        <div class="pillar-card">
+            <div class="pillar-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
+                    <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+                    <line x1="6" x2="6" y1="2" y2="4"/>
+                    <line x1="10" x2="10" y1="2" y2="4"/>
+                    <line x1="14" x2="14" y1="2" y2="4"/>
+                </svg>
+            </div>
+            <div>
+                <div class="pillar-title">Ground to Your Brewer</div>
+                <div class="pillar-desc">Whole Bean, Espresso, Pour Over, or French Press on demand.</div>
+            </div>
+        </div>
+        <div class="pillar-card">
+            <div class="pillar-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                    <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+                </svg>
+            </div>
+            <div>
+                <div class="pillar-title">Loyalty Harvest Rewards</div>
+                <div class="pillar-desc">Silver (5%) &amp; Gold (10%) member discounts apply at checkout.</div>
+            </div>
+        </div>
+    </section>
+
+    <form th:action="@{/store}" method="get" class="filter-bar">
+        <div class="filter-group">
+            <label for="keyword">Search Beans or Origin</label>
+            <input id="keyword" type="text" name="keyword" class="form-control"
+                   placeholder="e.g. Ethiopia, Jasmine, Espresso..." th:value="${keyword}"/>
+        </div>
+        <div class="filter-group">
+            <label for="categoryId">Category</label>
+            <select id="categoryId" name="categoryId" class="form-control">
+                <option value="">All Categories</option>
+                <option th:each="cat : ${categories}"
+                        th:value="${cat.id}"
+                        th:text="${cat.name}"
+                        th:selected="${selectedCategoryId == cat.id}"></option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label for="roastLevel">Roast Profile</label>
+            <select id="roastLevel" name="roastLevel" class="form-control">
+                <option value="">All Roast Levels</option>
+                <option th:each="roast : ${roastLevels}"
+                        th:value="${roast}"
+                        th:text="${roast.displayName}"
+                        th:selected="${selectedRoastLevel == roast}"></option>
+            </select>
+        </div>
+        <div class="actions-cell">
+            <button type="submit" class="btn btn-dark">Filter Beans</button>
+            <a th:href="@{/store}" class="btn btn-outline">Reset</a>
+        </div>
+    </form>
+
+    <div th:if="${#lists.isEmpty(products)}" class="card" style="text-align: center; padding: 40px;">
+        <h3>No matching coffee beans found</h3>
+        <p style="color: var(--slate); margin: 8px 0 16px;">Try clearing your filters or searching for another origin.</p>
+        <a th:href="@{/store}" class="btn btn-primary">Show All Coffee Beans</a>
+    </div>
+
+    <div class="grid-cards" th:if="${!#lists.isEmpty(products)}">
+        <article class="card bean-card" th:each="product : ${products}">
+            <div class="bean-media">
+                <a th:href="@{/store/products/{id}(id=${product.id})}" tabindex="-1">
+                    <img th:src="@{${product.imageUrl}}"
+                         th:alt="${product.name}"
+                         onerror="this.onerror=null;this.src='/images/products/default-bean.svg';"/>
+                </a>
+                <div class="bean-media-overlay">
+                    <span class="badge badge-category" th:text="${product.category.name}">Category</span>
+                    <span class="badge" th:classappend="' ' + ${product.roastLevel.badgeCss}"
+                          th:text="${product.roastLevel.displayName}">Medium</span>
+                </div>
+            </div>
+
+            <div class="bean-body">
+                <div class="bean-origin-row">
+                    <span>Origin: <strong th:text="${product.originCountry}">Ethiopia</strong></span>
+                    <span class="roast-meter" th:title="'Roast Intensity ' + ${product.roastLevel.intensity} + '/5'">
+                        <span th:each="lvl : ${#numbers.sequence(1, 5)}"
+                              class="roast-pip"
+                              th:classappend="${lvl <= product.roastLevel.intensity} ? ' filled'"></span>
+                    </span>
+                </div>
+                <h2 class="bean-title">
+                    <a th:href="@{/store/products/{id}(id=${product.id})}" style="color: inherit;" th:text="${product.name}">Coffee Name</a>
+                </h2>
+                <div class="note-chips">
+                    <span class="note-chip"
+                          th:each="note : ${#strings.arraySplit(product.tastingNotes, ',')}"
+                          th:text="${#strings.trim(note)}">Jasmine</span>
+                </div>
+                <p class="bean-desc" th:text="${product.description}">Description</p>
+            </div>
+
+            <div class="bean-footer">
+                <div>
+                    <div class="price-tag" th:if="${product.startingPrice != null}"
+                         th:text="'From RM ' + ${#numbers.formatDecimal(product.startingPrice, 1, 2)}">From RM 42.00</div>
+                    <div class="price-tag" th:if="${product.startingPrice == null}" style="color: var(--slate); font-size: 0.92rem;">
+                        No active variants
+                    </div>
+                    <small style="color: var(--slate);" th:text="${product.totalStock} + ' bags in stock · ' + ${product.sku}">10 bags</small>
+                </div>
+                <div class="actions-cell">
+                    <a th:href="@{/store/products/{id}(id=${product.id})}" class="btn btn-outline btn-sm">
+                        Size &amp; Grind
+                    </a>
+                    <form th:if="${product.firstAvailableVariant != null}"
+                          th:action="@{/store/cart/add}" method="post">
+                        <input type="hidden" name="productId" th:value="${product.id}"/>
+                        <input type="hidden" name="variantId" th:value="${product.firstAvailableVariant.id}"/>
+                        <input type="hidden" name="quantity" value="1"/>
+                        <button type="submit" class="btn btn-primary btn-sm">Add to Bag</button>
+                    </form>
+                </div>
+            </div>
+        </article>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

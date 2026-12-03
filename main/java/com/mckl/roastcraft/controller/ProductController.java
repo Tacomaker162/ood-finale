@@ -13,6 +13,10 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+/**
+ * Admin MVC controller handling master coffee {@link Product} catalog management
+ * using {@link ProductForm} DTOs and dropdown reference data.
+ */
 @Controller
 @RequestMapping("/admin/products")
 public class ProductController {
@@ -20,17 +24,20 @@ public class ProductController {
     private final ProductService productService;
     private final CategoryService categoryService;
 
+    /** Injects product and category services for CRUD views and dropdown lists. */
     public ProductController(ProductService productService, CategoryService categoryService) {
         this.productService = productService;
         this.categoryService = categoryService;
     }
 
+    /** Lists all coffee products with their category and variant counts. */
     @GetMapping
     public String list(Model model) {
         model.addAttribute("products", productService.findAll());
         return "admin/products/list";
     }
 
+    /** Renders the blank product creation form with category and roast level options. */
     @GetMapping("/new")
     public String createForm(Model model) {
         model.addAttribute("productForm", new ProductForm());
@@ -38,6 +45,7 @@ public class ProductController {
         return "admin/products/form";
     }
 
+    /** Maps an existing product entity to {@link ProductForm} for editing. */
     @GetMapping("/{id}/edit")
     public String editForm(@PathVariable Long id, Model model) {
         Product product = productService.findByIdWithDetails(id);
@@ -46,6 +54,7 @@ public class ProductController {
         return "admin/products/form";
     }
 
+    /** Validates {@link ProductForm} input and persists create/edit changes via ProductService. */
     @PostMapping("/save")
     public String save(@Valid @ModelAttribute("productForm") ProductForm form,
                        BindingResult bindingResult,
@@ -67,6 +76,7 @@ public class ProductController {
         }
     }
 
+    /** Deletes a product if it has no child variants, flashing any domain warning on failure. */
     @PostMapping("/{id}/delete")
     public String delete(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         try {
@@ -78,6 +88,7 @@ public class ProductController {
         return "redirect:/admin/products";
     }
 
+    /** Attaches shared category and roast-level dropdown collections to the form model. */
     private void populateReferenceData(Model model, String title) {
         model.addAttribute("pageTitle", title);
         model.addAttribute("categories", categoryService.findAll());

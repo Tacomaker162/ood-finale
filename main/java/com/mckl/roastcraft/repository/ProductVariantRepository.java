@@ -7,8 +7,13 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Spring Data JPA repository for {@link ProductVariant} SKUs, providing eager-fetch
+ * catalog views, low-stock alerts, and composite uniqueness checks.
+ */
 public interface ProductVariantRepository extends JpaRepository<ProductVariant, Long> {
 
+    /** Fetches all variants with product, category, bag size, and grind details sorted logically. */
     @Query("""
         SELECT v FROM ProductVariant v
         JOIN FETCH v.product p
@@ -19,6 +24,7 @@ public interface ProductVariantRepository extends JpaRepository<ProductVariant, 
         """)
     List<ProductVariant> findAllWithDetails();
 
+    /** Loads one variant with its full parent product and attribute associations. */
     @Query("""
         SELECT v FROM ProductVariant v
         JOIN FETCH v.product p
@@ -29,6 +35,7 @@ public interface ProductVariantRepository extends JpaRepository<ProductVariant, 
         """)
     Optional<ProductVariant> findByIdWithDetails(@Param("id") Long id);
 
+    /** Returns only available, active-product variants with positive stock for order dropdowns. */
     @Query("""
         SELECT v FROM ProductVariant v
         JOIN FETCH v.product p
@@ -39,6 +46,7 @@ public interface ProductVariantRepository extends JpaRepository<ProductVariant, 
         """)
     List<ProductVariant> findAllPurchasable();
 
+    /** Queries variants at or below the given stock threshold for dashboard restock alerts. */
     @Query("""
         SELECT v FROM ProductVariant v
         JOIN FETCH v.product p
@@ -49,19 +57,26 @@ public interface ProductVariantRepository extends JpaRepository<ProductVariant, 
         """)
     List<ProductVariant> findLowStockVariants(@Param("threshold") int threshold);
 
+    /** Case-insensitive lookup by variant SKU for create duplicate validation. */
     Optional<ProductVariant> findByVariantSkuIgnoreCase(String variantSku);
 
+    /** Checks SKU uniqueness during variant update while ignoring the record being edited. */
     boolean existsByVariantSkuIgnoreCaseAndIdNot(String variantSku, Long id);
 
+    /** Ensures (product, bagSize, grindOption) combination is unique on creation. */
     boolean existsByProductIdAndBagSizeIdAndGrindOptionId(Long productId, Long bagSizeId, Long grindOptionId);
 
+    /** Ensures (product, bagSize, grindOption) combination remains unique when updating. */
     boolean existsByProductIdAndBagSizeIdAndGrindOptionIdAndIdNot(
         Long productId, Long bagSizeId, Long grindOptionId, Long id
     );
 
+    /** Referential-integrity check before deleting a parent Product. */
     boolean existsByProductId(Long productId);
 
+    /** Referential-integrity check before deleting a BagSize. */
     boolean existsByBagSizeId(Long bagSizeId);
 
+    /** Referential-integrity check before deleting a GrindOption. */
     boolean existsByGrindOptionId(Long grindOptionId);
 }

@@ -2,14 +2,21 @@ package com.mckl.roastcraft.dto;
 
 import jakarta.validation.constraints.*;
 
+/**
+ * Form-backing DTO used in the admin panel when manually creating a new order
+ * with a single initial product variant line item.
+ */
 public class OrderCreateForm {
 
+    /** ID of the customer for whom the admin is creating the order. */
     @NotNull(message = "Please select a customer.")
     private Long customerId;
 
+    /** ID of the first ProductVariant to include in the newly created order. */
     @NotNull(message = "Please select an initial coffee variant.")
     private Long variantId;
 
+    /** Requested unit count for the initial line item (bounded between 1 and 500). */
     @NotNull(message = "Quantity is required.")
     @Min(value = 1, message = "Quantity must be at least 1.")
     @Max(value = 500, message = "Quantity cannot exceed 500.")

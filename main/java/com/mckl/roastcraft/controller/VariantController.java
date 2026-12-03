@@ -14,6 +14,10 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+/**
+ * Admin MVC controller for managing {@link ProductVariant} SKUs (price, stock, bag size,
+ * and grind option pairings).
+ */
 @Controller
 @RequestMapping("/admin/variants")
 public class VariantController {
@@ -23,6 +27,7 @@ public class VariantController {
     private final BagSizeService bagSizeService;
     private final GrindOptionService grindOptionService;
 
+    /** Injects variant and lookup services needed for form selects. */
     public VariantController(VariantService variantService,
                              ProductService productService,
                              BagSizeService bagSizeService,
@@ -33,12 +38,14 @@ public class VariantController {
         this.grindOptionService = grindOptionService;
     }
 
+    /** Displays the full table of SKU variants, pricing, and inventory levels. */
     @GetMapping
     public String list(Model model) {
         model.addAttribute("variants", variantService.findAll());
         return "admin/variants/list";
     }
 
+    /** Renders the variant creation form, optionally pre-selecting a parent product ID. */
     @GetMapping("/new")
     public String createForm(@RequestParam(required = false) Long productId, Model model) {
         VariantForm form = new VariantForm();
@@ -48,6 +55,7 @@ public class VariantController {
         return "admin/variants/form";
     }
 
+    /** Populates the edit form from an existing {@link ProductVariant}. */
     @GetMapping("/{id}/edit")
     public String editForm(@PathVariable Long id, Model model) {
         ProductVariant variant = variantService.findByIdWithDetails(id);
@@ -56,6 +64,7 @@ public class VariantController {
         return "admin/variants/form";
     }
 
+    /** Validates and persists a variant SKU while surfacing duplicate SKU/combination errors. */
     @PostMapping("/save")
     public String save(@Valid @ModelAttribute("variantForm") VariantForm form,
                        BindingResult bindingResult,
@@ -77,6 +86,7 @@ public class VariantController {
         }
     }
 
+    /** Deletes an unused variant or informs the admin if historical orders reference it. */
     @PostMapping("/{id}/delete")
     public String delete(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         try {
@@ -88,6 +98,7 @@ public class VariantController {
         return "redirect:/admin/variants";
     }
 
+    /** Loads products, bag sizes, and grind options into the form model. */
     private void populateReferenceData(Model model, String title) {
         model.addAttribute("pageTitle", title);
         model.addAttribute("products", productService.findAll());

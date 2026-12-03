@@ -12,21 +12,28 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+/**
+ * Service managing coffee {@link Category} entities, automatic sequential display-order
+ * normalization (1..N), duplicate-name enforcement, and product reference protection.
+ */
 @Service
 public class CategoryService extends AbstractCrudService<Category, Long, CategoryRepository> {
 
     private final ProductRepository productRepository;
 
+    /** Injects CategoryRepository and ProductRepository for child product existence checks. */
     public CategoryService(CategoryRepository repository, ProductRepository productRepository) {
         super(repository);
         this.productRepository = productRepository;
     }
 
+    /** Returns entity label for consistent 404 messages. */
     @Override
     protected String getEntityName() {
         return "Category";
     }
 
+    /** Returns categories sorted by sequential display order, then name. */
     @Override
     @Transactional(readOnly = true)
     public List<Category> findAll() {
@@ -40,13 +47,10 @@ public class CategoryService extends AbstractCrudService<Category, Long, Categor
     @Override
     @Transactional
     public Category save(Category category) {
-        Integer previousOrder = (category.getId() != null)
-                ? repository.findById(category.getId()).map(Category::getDisplayOrder).orElse(null)
-                : null;
         int requestedOrder = category.getDisplayOrder() != null ? category.getDisplayOrder() : 1;
 
         Category saved = super.save(category);
-        resequenceAfterMove(saved.getId(), previousOrder, requestedOrder);
+        resequenceAfterMove(saved.getId(), requestedOrder);
         return findById(saved.getId());
     }
 
@@ -55,9 +59,8 @@ public class CategoryService extends AbstractCrudService<Category, Long, Categor
      */
     @Transactional
     public void moveToOrder(Long id, int targetOrder) {
-        Category target = findById(id);
-        int previousOrder = target.getDisplayOrder() != null ? target.getDisplayOrder() : 1;
-        resequenceAfterMove(id, previousOrder, targetOrder);
+        findById(id);
+        resequenceAfterMove(id, targetOrder);
     }
 
     /**
@@ -81,11 +84,13 @@ public class CategoryService extends AbstractCrudService<Category, Long, Categor
         if (newIndex == currentIndex) {
             return;
         }
+        // Shift the element inside the ordered list and re-number positions 1..N
         Category moving = ordered.remove(currentIndex);
         ordered.add(newIndex, moving);
         applySequentialOrders(ordered);
     }
 
+    /** Deletes a category and compacts remaining display orders so no gaps remain. */
     @Override
     @Transactional
     public void deleteById(Long id) {
@@ -94,7 +99,11 @@ public class CategoryService extends AbstractCrudService<Category, Long, Categor
         applySequentialOrders(remaining);
     }
 
-    private void resequenceAfterMove(Long targetId, Integer previousOrder, int requestedOrder) {
+    /**
+     * Removes {@code targetId} from the sorted list of remaining categories and inserts it at
+     * the clamped 1-based {@code requestedOrder}, then rewrites sequential display orders.
+     */
+    private void resequenceAfterMove(Long targetId, int requestedOrder) {
         List<Category> others = new ArrayList<>(repository.findAllByOrderByDisplayOrderAscNameAsc());
         Category target = null;
         for (int i = 0; i < others.size(); i++) {
@@ -118,11 +127,8 @@ public class CategoryService extends AbstractCrudService<Category, Long, Categor
             clampedPosition = 0;
         } else if (requestedOrder >= total) {
             clampedPosition = others.size();
-        } else if (previousOrder != null && requestedOrder > previousOrder) {
-            // Moving down: place at 1-based slot requestedOrder after earlier items shift up
-            clampedPosition = requestedOrder - 1;
         } else {
-            // Moving up or new item: place at 1-based slot requestedOrder
+            // Place at the requested 1-based slot (converted to 0-based list index)
             clampedPosition = requestedOrder - 1;
         }
 
@@ -130,6 +136,7 @@ public class CategoryService extends AbstractCrudService<Category, Long, Categor
         applySequentialOrders(others);
     }
 
+    /** Persists contiguous 1-based {@code displayOrder} values only for categories that changed. */
     private void applySequentialOrders(List<Category> ordered) {
         for (int i = 0; i < ordered.size(); i++) {
             Category c = ordered.get(i);
@@ -141,6 +148,7 @@ public class CategoryService extends AbstractCrudService<Category, Long, Categor
         }
     }
 
+    /** Enforces case-insensitive unique category names on create and edit. */
     @Override
     protected void validateBeforeSave(Category category) {
         boolean duplicate = (category.getId() == null)
@@ -152,6 +160,7 @@ public class CategoryService extends AbstractCrudService<Category, Long, Categor
         }
     }
 
+    /** Blocks deleting categories that currently contain coffee products. */
     @Override
     protected void validateBeforeDelete(Long id) {
         if (productRepository.existsByCategoryId(id)) {

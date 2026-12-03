@@ -9,33 +9,45 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
+/**
+ * Service handling {@link Customer} CRUD operations, keyword search, unique email
+ * validation, and deletion safeguards when orders already reference the customer.
+ */
 @Service
 public class CustomerService extends AbstractCrudService<Customer, Long, CustomerRepository> {
 
     private final OrderRepository orderRepository;
 
+    /** Injects CustomerRepository and OrderRepository for referential-integrity checks. */
     public CustomerService(CustomerRepository repository, OrderRepository orderRepository) {
         super(repository);
         this.orderRepository = orderRepository;
     }
 
+    /** Returns entity name for consistent 404 messages. */
     @Override
     protected String getEntityName() {
         return "Customer";
     }
 
+    /** Returns all customers ordered alphabetically by full name. */
     @Override
     @Transactional(readOnly = true)
     public List<Customer> findAll() {
         return repository.findAllByOrderByFullNameAsc();
     }
 
+    /**
+     * Searches customers by name, email, or city keyword.
+     * Blank input returns the complete alphabetical customer list.
+     */
     @Transactional(readOnly = true)
     public List<Customer> search(String keyword) {
         String clean = (keyword != null && !keyword.trim().isEmpty()) ? keyword.trim() : null;
         return repository.search(clean);
     }
 
+    /** Enforces case-insensitive email uniqueness across customer accounts. */
     @Override
     protected void validateBeforeSave(Customer customer) {
         boolean dupEmail = (customer.getId() == null)
@@ -47,6 +59,7 @@ public class CustomerService extends AbstractCrudService<Customer, Long, Custome
         }
     }
 
+    /** Blocks deleting customers who have historical or active orders on file. */
     @Override
     protected void validateBeforeDelete(Long id) {
         if (orderRepository.existsByCustomerId(id)) {

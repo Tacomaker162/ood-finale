@@ -19,7 +19,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.List;
 
 /**
- * Customer-facing online coffee bean storefront, product selector, cart, and checkout flow.
+ * Customer-facing online coffee bean storefront handling catalog browsing/filtering,
+ * product variant selection, session shopping cart actions, and checkout receipt flow.
  */
 @Controller
 @RequestMapping("/store")
@@ -31,6 +32,7 @@ public class StoreController {
     private final CartService cartService;
     private final OrderService orderService;
 
+    /** Injects catalog, customer, cart, and order services for end-to-end shopping flows. */
     public StoreController(ProductService productService,
                            CategoryService categoryService,
                            CustomerService customerService,
@@ -43,6 +45,7 @@ public class StoreController {
         this.orderService = orderService;
     }
 
+    /** Renders the storefront catalog filtered optionally by category, roast level, and keyword. */
     @GetMapping
     public String catalog(@RequestParam(required = false) Long categoryId,
                           @RequestParam(required = false) RoastLevel roastLevel,
@@ -57,6 +60,7 @@ public class StoreController {
         return "store/catalog";
     }
 
+    /** Displays full origin details and interactive bag-size/grind selectors for one coffee lot. */
     @GetMapping("/products/{id}")
     public String productDetail(@PathVariable Long id, Model model) {
         Product product = productService.findByIdWithDetails(id);
@@ -64,6 +68,7 @@ public class StoreController {
         return "store/product-detail";
     }
 
+    /** Adds a selected variant to the session cart and redirects to cart or back to product on error. */
     @PostMapping("/cart/add")
     public String addToCart(@RequestParam Long variantId,
                             @RequestParam(defaultValue = "1") int quantity,
@@ -77,16 +82,19 @@ public class StoreController {
             return "redirect:/store/cart";
         } catch (RoastCraftException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+            // Return to product page if called from product detail, otherwise fallback to cart
             return productId != null ? "redirect:/store/products/" + productId : "redirect:/store/cart";
         }
     }
 
+    /** Displays current session cart items, subtotal, and pre-filled customer checkout form. */
     @GetMapping("/cart")
     public String viewCart(HttpSession session, Model model) {
         List<CartItemDto> items = cartService.getItems(session);
         model.addAttribute("cartItems", items);
         model.addAttribute("cartSubtotal", cartService.getSubtotal(session));
         model.addAttribute("customers", customerService.findAll());
+        // Preserve previously submitted invalid form across validation/flash redirects
         if (!model.containsAttribute("checkoutForm")) {
             CheckoutForm form = new CheckoutForm();
             List<Customer> customers = customerService.findAll();
@@ -99,6 +107,7 @@ public class StoreController {
         return "store/cart";
     }
 
+    /** Updates line quantity inside the session cart, validating against live inventory. */
     @PostMapping("/cart/update")
     public String updateCartItem(@RequestParam Long variantId,
                                  @RequestParam int quantity,
@@ -113,6 +122,7 @@ public class StoreController {
         return "redirect:/store/cart";
     }
 
+    /** Removes a single variant entry from the user's session cart. */
     @PostMapping("/cart/remove")
     public String removeCartItem(@RequestParam Long variantId,
                                  HttpSession session,
@@ -122,6 +132,10 @@ public class StoreController {
         return "redirect:/store/cart";
     }
 
+    /**
+     * Validates checkout input, converts the session cart into a persisted Order via
+     * {@link OrderService#placeOrderFromCart}, clears the cart, and shows the order receipt.
+     */
     @PostMapping("/checkout")
     public String checkout(@Valid @ModelAttribute("checkoutForm") CheckoutForm form,
                            BindingResult bindingResult,
@@ -151,6 +165,7 @@ public class StoreController {
         }
     }
 
+    /** Renders the printable storefront receipt page for a newly placed order. */
     @GetMapping("/orders/{id}/receipt")
     public String orderReceipt(@PathVariable Long id, Model model) {
         model.addAttribute("order", orderService.findByIdWithDetails(id));
