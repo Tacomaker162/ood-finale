@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="page-header">
+        <h1 th:text="${pageTitle}">Customer Form</h1>
+        <a th:href="@{/admin/customers}" class="btn btn-outline">Back to Customers</a>
+    </div>
+
+    <div class="card form-card">
+        <form th:action="@{/admin/customers/save}" th:object="${customer}" method="post">
+            <input type="hidden" th:field="*{id}"/>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="fullName">Full Name</label>
+                    <input id="fullName" type="text" th:field="*{fullName}" class="form-control"
+                           th:classappend="${#fields.hasErrors('fullName')} ? ' is-invalid'" placeholder="e.g. Siti Nurhaliza"/>
+                    <span class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input id="email" type="email" th:field="*{email}" class="form-control"
+                           th:classappend="${#fields.hasErrors('email')} ? ' is-invalid'" placeholder="name@example.my"/>
+                    <span class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input id="phone" type="text" th:field="*{phone}" class="form-control"
+                           th:classappend="${#fields.hasErrors('phone')} ? ' is-invalid'" placeholder="012-3456789"/>
+                    <span class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="loyaltyTier">Loyalty Tier</label>
+                    <select id="loyaltyTier" th:field="*{loyaltyTier}" class="form-control"
+                            th:classappend="${#fields.hasErrors('loyaltyTier')} ? ' is-invalid'">
+                        <option th:each="t : ${tiers}" th:value="${t}" th:text="${t.displayName}"></option>
+                    </select>
+                    <span class="field-error" th:if="${#fields.hasErrors('loyaltyTier')}" th:errors="*{loyaltyTier}"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="addressLine">Street Address</label>
+                <input id="addressLine" type="text" th:field="*{addressLine}" class="form-control"
+                       th:classappend="${#fields.hasErrors('addressLine')} ? ' is-invalid'" placeholder="18 Jalan Hang Kasturi"/>
+                <span class="field-error" th:if="${#fields.hasErrors('addressLine')}" th:errors="*{addressLine}"></span>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="city">City</label>
+                    <input id="city" type="text" th:field="*{city}" class="form-control"
+                           th:classappend="${#fields.hasErrors('city')} ? ' is-invalid'" placeholder="Kuala Lumpur"/>
+                    <span class="field-error" th:if="${#fields.hasErrors('city')}" th:errors="*{city}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="postalCode">Postal Code</label>
+                    <input id="postalCode" type="text" th:field="*{postalCode}" class="form-control"
+                           th:classappend="${#fields.hasErrors('postalCode')} ? ' is-invalid'" placeholder="50050"/>
+                    <span class="field-error" th:if="${#fields.hasErrors('postalCode')}" th:errors="*{postalCode}"></span>
+                </div>
+            </div>
+
+            <div class="actions-cell">
+                <button type="submit" class="btn btn-primary">Save Customer</button>
+                <a th:href="@{/admin/customers}" class="btn btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

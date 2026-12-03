@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Create Order')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="page-header">
+        <div>
+            <h1>Create Manual Order</h1>
+            <p class="page-subtitle">Create a new order for a customer; additional line items can be added on the next screen.</p>
+        </div>
+        <a th:href="@{/admin/orders}" class="btn btn-outline">Back to Orders</a>
+    </div>
+
+    <div class="card form-card">
+        <form th:action="@{/admin/orders/create}" th:object="${orderCreateForm}" method="post">
+            <div class="form-group">
+                <label for="checkoutCustomerId">Customer</label>
+                <select id="checkoutCustomerId" th:field="*{customerId}" class="form-control"
+                        th:classappend="${#fields.hasErrors('customerId')} ? ' is-invalid'">
+                    <option value="">-- Select Customer --</option>
+                    <option th:each="c : ${customers}" th:value="${c.id}"
+                            th:attr="data-address=${c.formattedAddress}"
+                            th:text="${c.fullName + ' (' + c.email + ' · ' + c.loyaltyTier.displayName + ')'}"></option>
+                </select>
+                <span class="field-error" th:if="${#fields.hasErrors('customerId')}" th:errors="*{customerId}"></span>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="variantId">Initial Coffee Bean Variant</label>
+                    <select id="variantId" th:field="*{variantId}" class="form-control"
+                            th:classappend="${#fields.hasErrors('variantId')} ? ' is-invalid'">
+                        <option value="">-- Select Variant --</option>
+                        <option th:each="v : ${variants}" th:value="${v.id}"
+                                th:text="${v.displayLabel + ' — RM ' + #numbers.formatDecimal(v.unitPrice, 1, 2) + ' (Stock: ' + v.stockQuantity + ')'}"></option>
+                    </select>
+                    <span class="field-error" th:if="${#fields.hasErrors('variantId')}" th:errors="*{variantId}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="quantity">Quantity</label>
+                    <input id="quantity" type="number" min="1" max="500" th:field="*{quantity}" class="form-control"
+                           th:classappend="${#fields.hasErrors('quantity')} ? ' is-invalid'"/>
+                    <span class="field-error" th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="checkoutShippingAddress">Shipping Address</label>
+                <textarea id="checkoutShippingAddress" th:field="*{shippingAddress}" rows="3" class="form-control"
+                          th:classappend="${#fields.hasErrors('shippingAddress')} ? ' is-invalid'"
+                          placeholder="Delivery street, postcode, city"></textarea>
+                <span class="field-error" th:if="${#fields.hasErrors('shippingAddress')}" th:errors="*{shippingAddress}"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="notes">Order Notes (Optional)</label>
+                <input id="notes" type="text" th:field="*{notes}" class="form-control" placeholder="Special roasting or delivery instructions"/>
+                <span class="field-error" th:if="${#fields.hasErrors('notes')}" th:errors="*{notes}"></span>
+            </div>
+
+            <div class="actions-cell">
+                <button type="submit" class="btn btn-primary">Create Order</button>
+                <a th:href="@{/admin/orders}" class="btn btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Shopping Bag & Checkout')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="page-header">
+        <div>
+            <h1>Shopping Bag &amp; Checkout</h1>
+            <p class="page-subtitle">Review your selected coffee beans and place an order with automatic loyalty discounts.</p>
+        </div>
+        <a th:href="@{/store}" class="btn btn-outline">Continue Shopping</a>
+    </div>
+
+    <div th:if="${#lists.isEmpty(cartItems)}" class="card" style="text-align: center; padding: 44px;">
+        <h2>Your coffee bag is empty</h2>
+        <p style="color: var(--slate); margin: 8px 0 18px;">Pick a roast from the catalog and choose your bag size and grind.</p>
+        <a th:href="@{/store}" class="btn btn-primary">Browse Coffee Beans</a>
+    </div>
+
+    <div class="grid-two" th:if="${!#lists.isEmpty(cartItems)}">
+        <section class="table-wrap" style="align-self: start;">
+            <table>
+                <thead>
+                <tr>
+                    <th>Coffee &amp; Variant</th>
+                    <th>Price</th>
+                    <th>Qty</th>
+                    <th>Line Total</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="item : ${cartItems}">
+                    <td>
+                        <div class="item-with-thumb">
+                            <img class="thumb-img"
+                                 th:src="@{${item.imageUrl}}"
+                                 th:alt="${item.productName}"
+                                 onerror="this.onerror=null;this.src='/images/products/default-bean.svg';"/>
+                            <div>
+                                <strong th:text="${item.productName}">Coffee</strong>
+                                <div style="font-size: 0.84rem; color: var(--slate);">
+                                    <span th:text="${item.bagSizeLabel} + ' · ' + ${item.grindName}">250g · Whole Bean</span>
+                                    (<span class="mono" th:text="${item.variantSku}">SKU</span>)
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                    <td th:text="'RM ' + ${#numbers.formatDecimal(item.unitPrice, 1, 2)}">RM 48.00</td>
+                    <td>
+                        <form th:action="@{/store/cart/update}" method="post" style="display: flex; gap: 6px; align-items: center;">
+                            <input type="hidden" name="variantId" th:value="${item.variantId}"/>
+                            <input type="number" name="quantity" min="1" th:max="${item.maxStock}"
+                                   th:value="${item.quantity}" class="form-control" style="width: 72px; padding: 5px 8px;"/>
+                            <button type="submit" class="btn btn-outline btn-sm">Update</button>
+                        </form>
+                    </td>
+                    <td style="font-weight: 700;" th:text="'RM ' + ${#numbers.formatDecimal(item.lineTotal, 1, 2)}">RM 96.00</td>
+                    <td>
+                        <form th:action="@{/store/cart/remove}" method="post">
+                            <input type="hidden" name="variantId" th:value="${item.variantId}"/>
+                            <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="card">
+            <h2 style="margin-bottom: 12px;">Order Checkout</h2>
+            <div style="background: var(--bg-subtle); padding: 14px 16px; border-radius: 10px; margin-bottom: 18px;">
+                <div style="display: flex; justify-content: space-between; font-size: 1.05rem;">
+                    <span>Bag Subtotal:</span>
+                    <strong th:text="'RM ' + ${#numbers.formatDecimal(cartSubtotal, 1, 2)}">RM 96.00</strong>
+                </div>
+                <small style="color: var(--slate);">Silver (5%) and Gold (10%) loyalty discounts apply automatically at checkout.</small>
+            </div>
+
+            <form th:action="@{/store/checkout}" th:object="${checkoutForm}" method="post">
+                <div class="form-group">
+                    <label for="checkoutCustomerId">Customer Account</label>
+                    <select id="checkoutCustomerId" th:field="*{customerId}" class="form-control"
+                            th:classappend="${#fields.hasErrors('customerId')} ? ' is-invalid'">
+                        <option value="">-- Select Registered Customer --</option>
+                        <option th:each="c : ${customers}"
+                                th:value="${c.id}"
+                                th:attr="data-address=${c.formattedAddress}"
+                                th:text="${c.fullName + ' — ' + c.loyaltyTier.displayName}"></option>
+                    </select>
+                    <span class="field-error" th:if="${#fields.hasErrors('customerId')}" th:errors="*{customerId}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="checkoutShippingAddress">Shipping Address</label>
+                    <textarea id="checkoutShippingAddress" th:field="*{shippingAddress}" rows="3"
+                              class="form-control"
+                              th:classappend="${#fields.hasErrors('shippingAddress')} ? ' is-invalid'"
+                              placeholder="Street address, postcode, city"></textarea>
+                    <span class="field-error" th:if="${#fields.hasErrors('shippingAddress')}" th:errors="*{shippingAddress}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="notes">Roast / Delivery Notes (Optional)</label>
+                    <input id="notes" type="text" th:field="*{notes}" class="form-control"
+                           placeholder="e.g. Leave at lobby, include brew card"/>
+                    <span class="field-error" th:if="${#fields.hasErrors('notes')}" th:errors="*{notes}"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px;">
+                    Confirm &amp; Place Order
+                </button>
+            </form>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

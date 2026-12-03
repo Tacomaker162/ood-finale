@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head(${product.name})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <p style="margin-bottom: 16px;">
+        <a th:href="@{/store}" class="btn btn-outline btn-sm">&larr; Back to Coffee Catalog</a>
+    </p>
+
+    <div class="grid-two">
+        <section class="card">
+            <div class="detail-gallery">
+                <img th:src="@{${product.imageUrl}}"
+                     th:alt="${product.name}"
+                     onerror="this.onerror=null;this.src='/images/products/default-bean.svg';"/>
+            </div>
+
+            <div class="bean-origin-row" style="margin-bottom: 10px;">
+                <div class="actions-cell">
+                    <span class="badge badge-category" th:text="${product.category.name}">Category</span>
+                    <span class="badge" th:classappend="' ' + ${product.roastLevel.badgeCss}"
+                          th:text="${product.roastLevel.displayName}">Roast</span>
+                </div>
+                <span class="roast-meter" th:title="'Roast Intensity ' + ${product.roastLevel.intensity} + '/5'">
+                    <span th:each="lvl : ${#numbers.sequence(1, 5)}"
+                          class="roast-pip"
+                          th:classappend="${lvl <= product.roastLevel.intensity} ? ' filled'"></span>
+                </span>
+            </div>
+
+            <h1 style="font-size: 1.9rem; margin-bottom: 8px;" th:text="${product.name}">Product Name</h1>
+            <p style="color: var(--slate); margin-bottom: 14px;">
+                Origin: <strong th:text="${product.originCountry}">Origin</strong> ·
+                Master SKU: <span class="mono" th:text="${product.sku}">SKU</span>
+            </p>
+            <div style="background: var(--bg-sage-tint); border: 1px solid #cadbc8; padding: 14px 16px; border-radius: 12px; margin-bottom: 16px;">
+                <div style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.6px; color: var(--forest); font-weight: 700; margin-bottom: 6px;">
+                    Botanical Tasting Profile
+                </div>
+                <div class="note-chips" style="margin: 0;">
+                    <span class="note-chip" style="background: #fcfaf5;"
+                          th:each="note : ${#strings.arraySplit(product.tastingNotes, ',')}"
+                          th:text="${#strings.trim(note)}">Notes</span>
+                </div>
+            </div>
+            <p th:text="${product.description}" style="color: var(--espresso-soft);">Full description</p>
+        </section>
+
+        <section class="card" style="align-self: start;">
+            <h2 style="margin-bottom: 4px;">Choose Bag Size &amp; Grind</h2>
+            <p class="page-subtitle">Each combination has its own SKU, weight, and live warehouse stock.</p>
+
+            <div th:if="${#lists.isEmpty(product.variants)}" class="alert alert-error" style="margin-top: 16px;">
+                No bag size / grind variants have been configured for this coffee yet.
+            </div>
+
+            <form th:if="${!#lists.isEmpty(product.variants)}" th:action="@{/store/cart/add}" method="post">
+                <input type="hidden" name="productId" th:value="${product.id}"/>
+                <input type="hidden" id="selectedVariantId" name="variantId" value=""/>
+
+                <div class="variant-list">
+                    <div th:each="v : ${product.variants}"
+                         class="variant-option"
+                         th:classappend="${!v.available or v.stockQuantity <= 0} ? ' disabled'"
+                         th:attr="data-variant-id=${v.id},
+                                  data-price=${#numbers.formatDecimal(v.unitPrice, 1, 2)},
+                                  data-sku=${v.variantSku},
+                                  data-stock=${v.stockQuantity}">
+                        <div>
+                            <strong th:text="${v.bagSize.label} + ' · ' + ${v.grindOption.name}">250g · Whole Bean</strong>
+                            <div style="font-size: 0.82rem; color: var(--slate);">
+                                Best for: <span th:text="${v.grindOption.recommendedBrewer}">V60</span> ·
+                                <span class="mono" th:text="${v.variantSku}">SKU</span>
+                            </div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-weight: 700; color: var(--forest);" th:text="'RM ' + ${#numbers.formatDecimal(v.unitPrice, 1, 2)}">RM 48.00</div>
+                            <span class="badge stock-ok" th:if="${v.available and v.stockQuantity > 8}"
+                                  th:text="${v.stockQuantity} + ' in stock'">In Stock</span>
+                            <span class="badge stock-low" th:if="${v.available and v.stockQuantity > 0 and v.stockQuantity <= 8}"
+                                  th:text="'Only ' + ${v.stockQuantity} + ' left'">Low</span>
+                            <span class="badge stock-out" th:if="${!v.available or v.stockQuantity <= 0}">Out of stock</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; background: var(--bg-subtle); padding: 12px 15px; border-radius: 12px;">
+                    <div>
+                        <div style="font-size: 0.82rem; color: var(--slate);">Selected SKU: <span id="selectedVariantSku" class="mono">-</span></div>
+                        <div id="selectedVariantPrice" style="font-size: 1.5rem; font-weight: 700; color: var(--forest);">RM 0.00</div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <label for="addQtyInput" style="font-weight: 600;">Qty:</label>
+                        <input id="addQtyInput" type="number" name="quantity" min="1" value="1"
+                               class="form-control" style="width: 86px;"/>
+                    </div>
+                </div>
+
+                <button id="addToCartBtn" type="submit" class="btn btn-primary" style="width: 100%; padding: 13px;" disabled>
+                    Add to Bag &amp; Open Checkout Page
+                </button>
+            </form>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="page-header">
+        <h1 th:text="${pageTitle}">Coffee Product Form</h1>
+        <a th:href="@{/admin/products}" class="btn btn-outline">Back to Products</a>
+    </div>
+
+    <div class="card form-card">
+        <form th:action="@{/admin/products/save}" th:object="${productForm}" method="post">
+            <input type="hidden" th:field="*{id}"/>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="sku">Master Product SKU</label>
+                    <input id="sku" type="text" th:field="*{sku}" class="form-control"
+                           th:classappend="${#fields.hasErrors('sku')} ? ' is-invalid'"
+                           placeholder="e.g. BEAN-KEN-007"/>
+                    <span class="field-error" th:if="${#fields.hasErrors('sku')}" th:errors="*{sku}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="name">Coffee Bean Name</label>
+                    <input id="name" type="text" th:field="*{name}" class="form-control"
+                           th:classappend="${#fields.hasErrors('name')} ? ' is-invalid'"
+                           placeholder="e.g. Kenya Nyeri AA"/>
+                    <span class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="categoryId">Category</label>
+                    <select id="categoryId" th:field="*{categoryId}" class="form-control"
+                            th:classappend="${#fields.hasErrors('categoryId')} ? ' is-invalid'">
+                        <option value="">-- Select Category --</option>
+                        <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"></option>
+                    </select>
+                    <span class="field-error" th:if="${#fields.hasErrors('categoryId')}" th:errors="*{categoryId}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="originCountry">Origin Country / Region</label>
+                    <input id="originCountry" type="text" th:field="*{originCountry}" class="form-control"
+                           th:classappend="${#fields.hasErrors('originCountry')} ? ' is-invalid'"
+                           placeholder="e.g. Kenya"/>
+                    <span class="field-error" th:if="${#fields.hasErrors('originCountry')}" th:errors="*{originCountry}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="roastLevel">Roast Level</label>
+                    <select id="roastLevel" th:field="*{roastLevel}" class="form-control"
+                            th:classappend="${#fields.hasErrors('roastLevel')} ? ' is-invalid'">
+                        <option th:each="roast : ${roastLevels}" th:value="${roast}" th:text="${roast.displayName}"></option>
+                    </select>
+                    <span class="field-error" th:if="${#fields.hasErrors('roastLevel')}" th:errors="*{roastLevel}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="tastingNotes">Tasting Notes</label>
+                    <input id="tastingNotes" type="text" th:field="*{tastingNotes}" class="form-control"
+                           th:classappend="${#fields.hasErrors('tastingNotes')} ? ' is-invalid'"
+                           placeholder="e.g. Blackcurrant, Grapefruit, Cane Sugar"/>
+                    <span class="field-error" th:if="${#fields.hasErrors('tastingNotes')}" th:errors="*{tastingNotes}"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Roaster Description</label>
+                <textarea id="description" th:field="*{description}" rows="4" class="form-control"
+                          th:classappend="${#fields.hasErrors('description')} ? ' is-invalid'"
+                          placeholder="Altitude, processing method, and flavor profile..."></textarea>
+                <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
+            </div>
+
+            <div class="form-group">
+                <label class="checkbox-row">
+                    <input type="checkbox" th:field="*{active}"/>
+                    <span>Active in Storefront Catalog</span>
+                </label>
+            </div>
+
+            <div class="actions-cell">
+                <button type="submit" class="btn btn-primary">Save Coffee Product</button>
+                <a th:href="@{/admin/products}" class="btn btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

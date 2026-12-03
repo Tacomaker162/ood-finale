@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" role="img" aria-label="Ethiopia Yirgacheffe Kochere botanical coffee illustration">
+  <defs>
+    <linearGradient id="ethBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e8efe4"/>
+      <stop offset="55%" stop-color="#d8e4d4"/>
+      <stop offset="100%" stop-color="#c3d4bf"/>
+    </linearGradient>
+    <radialGradient id="ethSun" cx="78%" cy="22%" r="48%">
+      <stop offset="0%" stop-color="#fff4cc" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#fff4cc" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ethBag" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f7f3e8"/>
+      <stop offset="100%" stop-color="#e1d6be"/>
+    </linearGradient>
+    <filter id="sh1" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#22382b" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <rect width="600" height="450" fill="url(#ethBg)"/>
+  <rect width="600" height="450" fill="url(#ethSun)"/>
+  <!-- Misty Ethiopian Highlands -->
+  <path d="M0,310 Q140,245 290,295 T600,275 L600,450 L0,450 Z" fill="#89a88c" opacity="0.32"/>
+  <path d="M0,345 Q190,295 360,340 T600,325 L600,450 L0,450 Z" fill="#587d61" opacity="0.28"/>
+  <!-- Natural Oak Surface -->
+  <rect x="0" y="340" width="600" height="110" fill="#cbb08f"/>
+  <line x1="0" y1="340" x2="600" y2="340" stroke="#b3926d" stroke-width="2"/>
+  <!-- Botanical Coffee Leaves -->
+  <g opacity="0.9">
+    <path d="M55,210 C80,120 170,100 198,175 C150,205 100,220 55,210 Z" fill="#4f7b5b"/>
+    <path d="M415,155 C455,80 545,88 560,165 C510,185 455,180 415,155 Z" fill="#6d9973"/>
+  </g>
+  <!-- Artisanal Bag -->
+  <g filter="url(#sh1)" transform="translate(205, 92)">
+    <path d="M22,26 L168,26 L184,262 Q184,274 170,274 L20,274 Q6,274 6,262 Z" fill="url(#ethBag)"/>
+    <path d="M22,26 L30,0 L160,0 L168,26 Z" fill="#d5c7aa"/>
+    <rect x="30" y="72" width="130" height="145" rx="14" fill="#ffffff" opacity="0.88"/>
+    <circle cx="95" cy="118" r="28" fill="#e8efe4" stroke="#4f7b5b" stroke-width="2"/>
+    <!-- White Jasmine Flower -->
+    <g transform="translate(95, 118)" fill="#f6c76b">
+      <ellipse cx="0" cy="-12" rx="5" ry="10" fill="#ffffff" stroke="#d3b26a" stroke-width="1"/>
+      <ellipse cx="11" cy="-3" rx="5" ry="10" transform="rotate(72 11 -3)" fill="#ffffff" stroke="#d3b26a" stroke-width="1"/>
+      <ellipse cx="7" cy="10" rx="5" ry="10" transform="rotate(144 7 10)" fill="#ffffff" stroke="#d3b26a" stroke-width="1"/>
+      <ellipse cx="-7" cy="10" rx="5" ry="10" transform="rotate(-144 -7 10)" fill="#ffffff" stroke="#d3b26a" stroke-width="1"/>
+      <ellipse cx="-11" cy="-3" rx="5" ry="10" transform="rotate(-72 -11 -3)" fill="#ffffff" stroke="#d3b26a" stroke-width="1"/>
+      <circle cx="0" cy="0" r="5" fill="#e2a83c"/>
+    </g>
+    <rect x="48" y="162" width="94" height="8" rx="4" fill="#3a4d3f"/>
+    <rect x="60" y="178" width="70" height="6" rx="3" fill="#89a18e"/>
+  </g>
+  <!-- Bergamot Slice & White Jasmine Blossoms -->
+  <g filter="url(#sh1)" transform="translate(108, 308)">
+    <circle cx="38" cy="38" r="34" fill="#e6b84c"/>
+    <circle cx="38" cy="38" r="28" fill="#fdf1c7"/>
+    <g fill="#f5ca5c">
+      <path d="M38,38 L38,14 A24,24 0 0,1 58,24 Z"/>
+      <path d="M38,38 L60,30 A24,24 0 0,1 58,52 Z"/>
+      <path d="M38,38 L52,58 A24,24 0 0,1 26,58 Z"/>
+      <path d="M38,38 L20,52 A24,24 0 0,1 16,30 Z"/>
+      <path d="M38,38 L20,24 A24,24 0 0,1 35,14 Z"/>
+    </g>
+  </g>
+  <!-- Light Roast Beans -->
+  <g fill="#7c4b2b" stroke="#4d2d18" stroke-width="1.2">
+    <ellipse cx="448" cy="356" rx="13" ry="8.5" transform="rotate(-18 448 356)"/>
+    <ellipse cx="478" cy="364" rx="12" ry="8" transform="rotate(24 478 364)"/>
+    <ellipse cx="432" cy="376" rx="12.5" ry="8" transform="rotate(12 432 376)"/>
+    <ellipse cx="465" cy="384" rx="13" ry="8.5" transform="rotate(-10 465 384)"/>
+  </g>
+</svg>

@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 540" role="img" aria-label="Sunlit botanical coffee bar with pour-over carafe, coffee beans, and lush foliage">
+  <defs>
+    <linearGradient id="skyWash" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#274736"/>
+      <stop offset="55%" stop-color="#1b3327"/>
+      <stop offset="100%" stop-color="#13241c"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="72%" cy="22%" r="55%">
+      <stop offset="0%" stop-color="#f6dfaa" stop-opacity="0.48"/>
+      <stop offset="45%" stop-color="#b9d0b1" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#1b3327" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="woodTop" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#8b5e3c"/>
+      <stop offset="50%" stop-color="#a2704b"/>
+      <stop offset="100%" stop-color="#764d30"/>
+    </linearGradient>
+    <linearGradient id="woodFront" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5d3c25"/>
+      <stop offset="100%" stop-color="#3c2516"/>
+    </linearGradient>
+    <linearGradient id="terracotta" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#d28359"/>
+      <stop offset="100%" stop-color="#9e532f"/>
+    </linearGradient>
+    <linearGradient id="carafeGlass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45"/>
+      <stop offset="50%" stop-color="#e5f0e8" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.32"/>
+    </linearGradient>
+    <linearGradient id="coffeeLiquid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7a3e20"/>
+      <stop offset="100%" stop-color="#33180c"/>
+    </linearGradient>
+    <linearGradient id="leafLight" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8eb68c"/>
+      <stop offset="100%" stop-color="#487555"/>
+    </linearGradient>
+    <linearGradient id="leafDark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#5a8867"/>
+      <stop offset="100%" stop-color="#274b36"/>
+    </linearGradient>
+    <linearGradient id="kraftBag" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#dfd2ba"/>
+      <stop offset="100%" stop-color="#bfa884"/>
+    </linearGradient>
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#0d1a13" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <!-- Botanical Greenhouse Backdrop -->
+  <rect width="800" height="540" rx="24" fill="url(#skyWash)"/>
+  <rect width="800" height="540" rx="24" fill="url(#sunGlow)"/>
+
+  <!-- Greenhouse Arched Window Panes -->
+  <g opacity="0.2" stroke="#dce7d8" stroke-width="2" fill="none">
+    <path d="M90 420 L90 140 A140 140 0 0 1 370 140 L370 420"/>
+    <line x1="230" y1="0" x2="230" y2="420"/>
+    <line x1="90" y1="190" x2="370" y2="190"/>
+    <line x1="90" y1="290" x2="370" y2="290"/>
+    <path d="M430 420 L430 140 A140 140 0 0 1 710 140 L710 420"/>
+    <line x1="570" y1="0" x2="570" y2="420"/>
+    <line x1="430" y1="190" x2="710" y2="190"/>
+    <line x1="430" y1="290" x2="710" y2="290"/>
+  </g>
+
+  <!-- Sunbeams -->
+  <polygon points="560,0 760,0 430,430 270,430" fill="#f7e4b6" opacity="0.08"/>
+  <polygon points="650,0 800,0 590,430 470,430" fill="#f7e4b6" opacity="0.06"/>
+
+  <!-- Background Foliage Silhouette -->
+  <g opacity="0.85">
+    <path d="M-20,260 C40,180 120,150 175,200 C110,230 65,260 -20,295 Z" fill="url(#leafDark)"/>
+    <path d="M20,160 C60,70 155,40 205,115 C140,130 85,155 20,210 Z" fill="url(#leafLight)" opacity="0.7"/>
+    <path d="M620,115 C670,45 760,40 820,110 C755,140 695,150 620,115 Z" fill="url(#leafDark)"/>
+    <path d="M650,230 C710,165 785,175 820,240 C760,265 695,270 650,230 Z" fill="url(#leafLight)"/>
+  </g>
+
+  <!-- Hanging Botanical Branch & Coffee Cherries (Top Left) -->
+  <g stroke="#3f6249" stroke-width="3" fill="none">
+    <path d="M0,45 Q130,85 245,65"/>
+  </g>
+  <g>
+    <path d="M68,62 C55,22 98,10 118,45 C96,62 82,66 68,62 Z" fill="url(#leafLight)"/>
+    <path d="M135,71 C145,28 192,28 198,66 C172,78 152,78 135,71 Z" fill="url(#leafDark)"/>
+    <path d="M192,72 C215,40 258,52 252,85 C228,88 208,84 192,72 Z" fill="url(#leafLight)"/>
+    <!-- Coffee Cherries -->
+    <circle cx="96" cy="75" r="8" fill="#b94834"/>
+    <circle cx="93" cy="72" r="2.2" fill="#e6927d"/>
+    <circle cx="114" cy="82" r="7.5" fill="#9c3726"/>
+    <circle cx="164" cy="84" r="8" fill="#c7543b"/>
+    <circle cx="161" cy="81" r="2" fill="#f0a894"/>
+  </g>
+
+  <!-- Warm Oak Cafe Counter -->
+  <polygon points="0,410 800,410 800,445 0,445" fill="url(#woodTop)"/>
+  <rect x="0" y="445" width="800" height="95" fill="url(#woodFront)"/>
+  <line x1="0" y1="410" x2="800" y2="410" stroke="#c39168" stroke-width="2" opacity="0.7"/>
+  <!-- Subtle wood grain -->
+  <g stroke="#6a452a" stroke-width="1.5" opacity="0.35">
+    <path d="M40,425 Q220,418 410,428"/>
+    <path d="M460,422 Q640,432 780,420"/>
+  </g>
+
+  <!-- Craft Kraft Coffee Bag (Left-Center) -->
+  <g filter="url(#softShadow)" transform="translate(115, 195)">
+    <path d="M22,22 L138,22 L152,212 Q152,222 140,222 L20,222 Q8,222 8,212 Z" fill="url(#kraftBag)"/>
+    <path d="M22,22 L28,0 L132,0 L138,22 Z" fill="#cbb694"/>
+    <rect x="26" y="64" width="108" height="106" rx="10" fill="#f6f1e6"/>
+    <!-- Botanical Emblem on Bag -->
+    <circle cx="80" cy="100" r="22" fill="#2c4e3c"/>
+    <path d="M80,86 C71,94 71,108 80,115 C89,108 89,94 80,86 Z" fill="#8eb68c"/>
+    <path d="M80,86 L80,115" stroke="#2c4e3c" stroke-width="1.8"/>
+    <rect x="44" y="132" width="72" height="7" rx="3.5" fill="#3c281e"/>
+    <rect x="54" y="146" width="52" height="5" rx="2.5" fill="#7c6c5f"/>
+  </g>
+
+  <!-- Ceramic Pour-Over Carafe & Dripper (Center) -->
+  <g filter="url(#softShadow)" transform="translate(335, 175)">
+    <!-- Steam Wisps -->
+    <g stroke="#f6efe4" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.55">
+      <path d="M72,-10 C60,-34 84,-52 70,-78"/>
+      <path d="M98,-15 C110,-38 88,-58 102,-84"/>
+      <path d="M120,-8 C110,-28 128,-46 118,-68" opacity="0.4"/>
+    </g>
+    <!-- Glass Carafe -->
+    <path d="M58,108 L132,108 L158,212 Q162,238 134,242 L56,242 Q28,238 32,212 Z" fill="url(#carafeGlass)" stroke="#e7efe9" stroke-width="2.5"/>
+    <!-- Brewed Coffee Inside -->
+    <path d="M44,166 L146,166 L156,210 Q159,235 134,238 L56,238 Q31,235 34,210 Z" fill="url(#coffeeLiquid)" opacity="0.92"/>
+    <ellipse cx="95" cy="166" rx="51" ry="6" fill="#9b5630" opacity="0.7"/>
+    <!-- Handle -->
+    <path d="M142,126 C186,126 186,204 152,208" fill="none" stroke="#e7efe9" stroke-width="7" stroke-linecap="round" opacity="0.75"/>
+    <!-- Terracotta V60 Dripper -->
+    <polygon points="36,24 154,24 114,98 76,98" fill="url(#terracotta)"/>
+    <rect x="64" y="96" width="62" height="13" rx="6" fill="#894524"/>
+    <!-- Paper Filter Rim -->
+    <polygon points="48,24 142,24 134,12 56,12" fill="#f7f2e7"/>
+  </g>
+
+  <!-- Stoneware Mug (Right-Center) -->
+  <g filter="url(#softShadow)" transform="translate(545, 315)">
+    <path d="M14,20 L114,20 L106,96 Q104,108 90,108 L38,108 Q24,108 22,96 Z" fill="#f3ede0"/>
+    <path d="M110,36 C138,36 138,84 106,84" fill="none" stroke="#f3ede0" stroke-width="10" stroke-linecap="round"/>
+    <ellipse cx="64" cy="20" rx="50" ry="10" fill="#dfd5c3"/>
+    <ellipse cx="64" cy="21" rx="42" ry="7.5" fill="#5b321d"/>
+    <!-- Latte leaf art -->
+    <path d="M64,17 C58,20 58,24 64,26 C70,24 70,20 64,17 Z" fill="#efe4d2" opacity="0.85"/>
+  </g>
+
+  <!-- Stoneware Bowl of Roasted Coffee Beans (Foreground Left) -->
+  <g filter="url(#softShadow)" transform="translate(215, 365)">
+    <path d="M8,16 Q64,76 120,16 Z" fill="#4f6d59"/>
+    <ellipse cx="64" cy="16" rx="56" ry="12" fill="#2d4435"/>
+    <!-- Coffee beans -->
+    <g fill="#4d2918" stroke="#29140a" stroke-width="1">
+      <ellipse cx="38" cy="14" rx="8" ry="5.5" transform="rotate(-15 38 14)"/>
+      <ellipse cx="56" cy="11" rx="8.5" ry="5.5" transform="rotate(20 56 11)"/>
+      <ellipse cx="74" cy="14" rx="8" ry="5.5" transform="rotate(-8 74 14)"/>
+      <ellipse cx="90" cy="16" rx="7.5" ry="5" transform="rotate(25 90 16)"/>
+      <ellipse cx="48" cy="19" rx="8" ry="5" transform="rotate(10 48 19)"/>
+      <ellipse cx="68" cy="20" rx="8" ry="5" transform="rotate(-20 68 20)"/>
+    </g>
+  </g>
+
+  <!-- Foreground Tropical Monstera & Eucalyptus Leaves (Bottom Right) -->
+  <g transform="translate(625, 295)">
+    <path d="M10,165 C55,80 120,45 185,68 C165,125 125,175 10,165 Z" fill="url(#leafLight)" opacity="0.92"/>
+    <path d="M35,168 C90,115 145,112 195,155 C145,185 85,195 35,168 Z" fill="url(#leafDark)" opacity="0.95"/>
+    <path d="M10,165 C80,120 130,90 175,72" stroke="#244432" stroke-width="2.5" fill="none"/>
+  </g>
+
+  <!-- Scattered Whole Beans on Oak Counter -->
+  <g fill="#462415">
+    <ellipse cx="492" cy="426" rx="7" ry="4.5" transform="rotate(-22 492 426)"/>
+    <ellipse cx="512" cy="432" rx="6.5" ry="4.2" transform="rotate(18 512 432)"/>
+    <ellipse cx="185" cy="430" rx="7" ry="4.5" transform="rotate(14 185 430)"/>
+  </g>
+</svg>

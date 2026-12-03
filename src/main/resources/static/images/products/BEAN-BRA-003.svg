@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" role="img" aria-label="Kuala Lumpur Heritage Espresso botanical coffee illustration">
+  <defs>
+    <linearGradient id="klBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2c4939"/>
+      <stop offset="100%" stop-color="#192c22"/>
+    </linearGradient>
+    <linearGradient id="klBag" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4e6a54"/>
+      <stop offset="100%" stop-color="#2f4736"/>
+    </linearGradient>
+    <filter id="sh3" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#0d1711" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  <rect width="600" height="450" fill="url(#klBg)"/>
+  <!-- Tropical Fern Silhouettes -->
+  <path d="M-10,250 C60,165 155,150 205,220 C130,245 70,260 -10,285 Z" fill="#467054" opacity="0.65"/>
+  <path d="M405,180 C465,105 565,100 615,175 C545,198 475,205 405,180 Z" fill="#5b8868" opacity="0.55"/>
+  <!-- Teak Counter -->
+  <rect x="0" y="340" width="600" height="110" fill="#6f482b"/>
+  <!-- Olive Forest Coffee Bag -->
+  <g filter="url(#sh3)" transform="translate(185, 86)">
+    <path d="M22,26 L168,26 L184,264 Q184,276 170,276 L20,276 Q6,276 6,264 Z" fill="url(#klBag)"/>
+    <path d="M22,26 L30,0 L160,0 L168,26 Z" fill="#273c2d"/>
+    <rect x="30" y="72" width="130" height="145" rx="14" fill="#f3ecde"/>
+    <circle cx="95" cy="118" r="28" fill="#3a2318"/>
+    <ellipse cx="95" cy="118" rx="14" ry="9" fill="#c98542"/>
+    <rect x="48" y="162" width="94" height="8" rx="4" fill="#2d4435"/>
+    <rect x="60" y="178" width="70" height="6" rx="3" fill="#8b6b50"/>
+  </g>
+  <!-- Ceramic Espresso Cup with Crema -->
+  <g filter="url(#sh3)" transform="translate(385, 275)">
+    <ellipse cx="52" cy="86" rx="52" ry="12" fill="#e8dfd0"/>
+    <path d="M16,28 L88,28 L82,78 Q80,88 68,88 L36,88 Q24,88 22,78 Z" fill="#f6f0e4"/>
+    <path d="M84,38 C104,38 104,70 82,70" fill="none" stroke="#f6f0e4" stroke-width="7" stroke-linecap="round"/>
+    <ellipse cx="52" cy="28" rx="36" ry="8" fill="#c8813c"/>
+    <ellipse cx="52" cy="29" rx="28" ry="5" fill="#7c3f1c"/>
+  </g>
+  <!-- Dark Chocolate & Hazelnuts -->
+  <g filter="url(#sh3)" transform="translate(92, 315)">
+    <rect x="0" y="16" width="46" height="32" rx="4" fill="#3d2116" transform="rotate(-12 23 32)"/>
+    <rect x="28" y="24" width="42" height="28" rx="4" fill="#4f2c1e" transform="rotate(8 49 38)"/>
+    <circle cx="92" cy="46" r="13" fill="#a86a3a"/>
+    <circle cx="92" cy="50" r="9" fill="#6b3e1f"/>
+  </g>
+</svg>
