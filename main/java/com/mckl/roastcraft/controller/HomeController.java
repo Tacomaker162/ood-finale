@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import java.util.List;
 
 /**
- * Serves the storefront landing redirect and the Management System KPI dashboard.
+ * Serves the root storefront redirect and the Admin Management System KPI dashboard.
  */
 @Controller
 public class HomeController {
@@ -22,6 +22,7 @@ public class HomeController {
     private final CustomerService customerService;
     private final OrderService orderService;
 
+    /** Injects catalog, customer, and order services to aggregate dashboard metrics. */
     public HomeController(ProductService productService,
                           VariantService variantService,
                           CategoryService categoryService,
@@ -34,15 +35,21 @@ public class HomeController {
         this.orderService = orderService;
     }
 
+    /** Redirects visitors landing on "/" directly to the public coffee storefront. */
     @GetMapping("/")
     public String home() {
         return "redirect:/store";
     }
 
+    /**
+     * Populates KPI summary cards, low-stock inventory warnings (<= 8 bags),
+     * and the 6 most recent orders for the admin overview dashboard.
+     */
     @GetMapping("/admin")
     public String adminDashboard(Model model) {
         List<Order> allOrders = orderService.findAll(null);
         List<ProductVariant> lowStock = variantService.findLowStock(8);
+        // Count orders currently awaiting processing or in the roasting queue
         long pendingCount = allOrders.stream()
                 .filter(o -> o.getStatus() == OrderStatus.PENDING || o.getStatus() == OrderStatus.ROASTING)
                 .count();

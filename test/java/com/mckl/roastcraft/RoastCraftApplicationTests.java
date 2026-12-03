@@ -30,6 +30,11 @@ import static org.assertj.core.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+/**
+ * Integration test suite verifying polymorphic pricing strategies, end-to-end order &
+ * stock lifecycle, domain validation constraints, MVC routing, and cart checkout redirects
+ * against an isolated transactional H2 test database.
+ */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
@@ -63,6 +68,7 @@ class RoastCraftApplicationTests {
     @Autowired
     private PricingContext pricingContext;
 
+    /** Verifies PricingContext dynamically selects Standard vs Loyalty strategy and discount rate. */
     @Test
     void pricingStrategyAppliesLoyaltyPolymorphically() {
         Customer standard = new Customer();
@@ -81,6 +87,7 @@ class RoastCraftApplicationTests {
                 .isEqualByComparingTo("20.00");
     }
 
+    /** Tests full product/variant setup, order stock deduction, quantity adjustment, and cancellation rollback. */
     @Test
     void fullCrudAndOrderStockLifecycleWorks() {
         Category cat = categoryService.save(new Category("Micro Lots", "Experimental washed lots", 1));
@@ -149,6 +156,7 @@ class RoastCraftApplicationTests {
                 .isInstanceOf(BusinessRuleException.class);
     }
 
+    /** Ensures duplicate names, overselling stock, and deleting referenced categories throw domain exceptions. */
     @Test
     void enforcesValidationAndDomainConstraints() {
         Category cat = categoryService.save(new Category("Espresso", "Daily espresso blends", 2));
@@ -186,6 +194,7 @@ class RoastCraftApplicationTests {
                 .isInstanceOf(BusinessRuleException.class);
     }
 
+    /** Verifies storefront/admin GET endpoints render expected views, validation errors stay on form, and missing IDs return 404. */
     @Test
     void mvcEndpointsRenderAndValidateCorrectly() throws Exception {
         mockMvc.perform(get("/store"))
@@ -254,6 +263,7 @@ class RoastCraftApplicationTests {
                 .andExpect(view().name("error/error"));
     }
 
+    /** Confirms category display-order normalization (moveToOrder/shiftOrder) and store add-to-cart redirect to checkout. */
     @Test
     void categoryOrderSwitchesAutoSortAndAddToCartGoesToCheckout() throws Exception {
         Category c1 = categoryService.save(new Category("Origin Lots", "High-elevation micro-lots", 1));
@@ -301,5 +311,43 @@ class RoastCraftApplicationTests {
                         .param("quantity", "1"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/store/cart"));
+
+        // Edge-case guards: null unitPrice on CartItemDto, null status transition, invalid shipping length, and >500 line merge
+        CartItemDto emptyPriceDto = new CartItemDto();
+        assertThat(emptyPriceDto.getLineTotal()).isEqualByComparingTo("0");
+
+        Order edgeOrder = orderService.placeOrderFromCart(
+                customerService.save(createTestCustomer("edge@test.my")).getId(),
+                "123 Jalan Edge Case, Kuala Lumpur",
+                "",
+                List.of(new CartItemDto(variant.getId(), prod.getName(), variant.getVariantSku(),
+                        size.getLabel(), grind.getName(), variant.getUnitPrice(), 2, 5))
+        );
+        assertThatThrownBy(() -> edgeOrder.transitionStatus(null))
+                .isInstanceOf(BusinessRuleException.class);
+        assertThatThrownBy(() -> orderService.updateOrderMetadata(edgeOrder.getId(), OrderStatus.PAID, "abc", ""))
+                .isInstanceOf(BusinessRuleException.class);
+
+        // Simulate high stock to verify per-line 500 cap is enforced before stock deduction
+        variant.setStockQuantity(1000);
+        variantService.save(variant);
+        OrderItemForm bigAdd = new OrderItemForm();
+        bigAdd.setVariantId(variant.getId());
+        bigAdd.setQuantity(499);
+        assertThatThrownBy(() -> orderService.addOrIncrementOrderItem(edgeOrder.getId(), bigAdd))
+                .isInstanceOf(BusinessRuleException.class);
+        assertThat(variantService.findById(variant.getId()).getStockQuantity()).isEqualTo(1000);
+    }
+
+    private Customer createTestCustomer(String email) {
+        Customer c = new Customer();
+        c.setFullName("Edge Test User");
+        c.setEmail(email);
+        c.setPhone("012-9998888");
+        c.setAddressLine("123 Jalan Edge Case");
+        c.setCity("Kuala Lumpur");
+        c.setPostalCode("50000");
+        c.setLoyaltyTier(LoyaltyTier.STANDARD);
+        return c;
     }
 }

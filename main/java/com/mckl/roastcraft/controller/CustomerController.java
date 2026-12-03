@@ -11,16 +11,22 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+/**
+ * Admin MVC controller for {@link Customer} directory search, registration, editing,
+ * loyalty-tier assignment, and guarded deletion.
+ */
 @Controller
 @RequestMapping("/admin/customers")
 public class CustomerController {
 
     private final CustomerService customerService;
 
+    /** Injects CustomerService for customer queries and persistence. */
     public CustomerController(CustomerService customerService) {
         this.customerService = customerService;
     }
 
+    /** Lists customers, filtered optionally by search keyword (name, email, or city). */
     @GetMapping
     public String list(@RequestParam(required = false) String keyword, Model model) {
         model.addAttribute("customers", customerService.search(keyword));
@@ -28,6 +34,7 @@ public class CustomerController {
         return "admin/customers/list";
     }
 
+    /** Opens the customer registration form preloaded with {@link LoyaltyTier} choices. */
     @GetMapping("/new")
     public String createForm(Model model) {
         model.addAttribute("customer", new Customer());
@@ -36,6 +43,7 @@ public class CustomerController {
         return "admin/customers/form";
     }
 
+    /** Loads an existing customer into the profile editor form. */
     @GetMapping("/{id}/edit")
     public String editForm(@PathVariable Long id, Model model) {
         model.addAttribute("customer", customerService.findById(id));
@@ -44,6 +52,7 @@ public class CustomerController {
         return "admin/customers/form";
     }
 
+    /** Validates and saves a customer profile while enforcing email uniqueness. */
     @PostMapping("/save")
     public String save(@Valid @ModelAttribute("customer") Customer customer,
                        BindingResult bindingResult,
@@ -67,6 +76,7 @@ public class CustomerController {
         }
     }
 
+    /** Deletes a customer account unless historical orders depend on it. */
     @PostMapping("/{id}/delete")
     public String delete(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         try {
